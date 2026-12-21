@@ -1,0 +1,31 @@
+name: Tambah / Perbarui Data Pajak & Bapenda Daerah
+description: Usulkan data NPOPTKP BPHTB, link resmi e-SPPT PBB Bapenda, atau layer GIS daerah untuk /registry/regions/.
+title: "[Data Daerah] "
+labels: ["regional-registry"]
+body:
+  - type: input
+    id: region
+    attributes:
+      label: Nama Kabupaten/Kota dan Provinsi
+      placeholder: "Contoh: Kota Semarang, Jawa Tengah"
+    validations:
+      required: true
+  - type: input
+    id: npoptkp
+    attributes:
+      label: Nilai NPOPTKP BPHTB (Rupiah) dan Referensi Perda
+      placeholder: "Contoh: Rp80.000.000 (Perda No. X Tahun 2024)"
+    validations:
+      required: true
+  - type: input
+    id: bapenda_url
+    attributes:
+      label: URL Resmi Portal Cek PBB / e-SPPT Bapenda
+      placeholder: "https://..."
+    validations:
+      required: false
+  - type: textarea
+    id: extra_info
+    attributes:
+      label: Informasi Tambahan (Layer RDTR/GIS Publik atau Ringkasan APBD SIKD)
+      description: Sertakan tautan resmi jika tersedia.

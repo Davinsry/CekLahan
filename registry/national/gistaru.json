@@ -1,0 +1,27 @@
+{
+  "provider": "GISTARU ATR/BPN",
+  "source_url": "https://gistaru.atrbpn.go.id/rdtrinteraktif/",
+  "notes": "Endpoint layanan spasial tata ruang RDTR/RTRW nasional dari Direktorat Jenderal Tata Ruang Kementerian ATR/BPN.",
+  "layers": [
+    {
+      "id": "gistaru-pola-ruang",
+      "name": "Pola Ruang RDTR / RTRW (GISTARU)",
+      "category": "tata_ruang",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://gistaru.atrbpn.go.id/arcgis/rest/services/RTRW/MapServer",
+      "layer_name": "0",
+      "raster_function": null,
+      "attribution": "Ditjen Tata Ruang ATR/BPN (GISTARU)",
+      "portal_url": "https://gistaru.atrbpn.go.id/rdtrinteraktif/",
+      "default_opacity": 0.55,
+      "inspect_key": "pola_ruang",
+      "description": "Rencana pola ruang dan peruntukan zonasi (permukiman, perdagangan, ruang terbuka hijau, lindung).",
+      "legend": [
+        { "label": "Zona Permukiman", "color": "#EAB308" },
+        { "label": "Perdagangan / Jasa", "color": "#DC2626" },
+        { "label": "Ruang Terbuka Hijau / Lindung", "color": "#15803D" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ceklahan.org/schemas/region.schema.json",
+  "title": "CekLahan Regional Tax & GIS Registry",
+  "type": "object",
+  "required": [
+    "code",
+    "name",
+    "bphtb_npoptkp",
+    "bphtb_rate",
+    "bapenda_pbb_url",
+    "layers",
+    "apbd_summary"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "pattern": "^(_default|[0-9]{2}(\\.[0-9]{2})?|[0-9]{4})$"
+    },
+    "name": { "type": "string", "minLength": 2 },
+    "province": { "type": ["string", "null"] },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 2 }
+    },
+    "bbox": {
+      "type": ["array", "null"],
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number" }
+    },
+    "bphtb_npoptkp": { "type": "number", "minimum": 0 },
+    "bphtb_npoptkp_waris": { "type": ["number", "null"], "minimum": 0 },
+    "bphtb_rate": { "type": "number", "minimum": 0, "maximum": 0.1 },
+    "bphtb_reference": { "type": ["string", "null"] },
+    "bapenda_pbb_url": { "type": ["string", "null"], "format": "uri" },
+    "bapenda_bphtb_url": { "type": ["string", "null"], "format": "uri" },
+    "layers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "type", "url", "layer_name", "attribution", "default_opacity"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 2 },
+          "category": {
+            "type": "string",
+            "enum": ["bencana", "geologi", "pertanahan", "tata_ruang", "lingkungan"]
+          },
+          "type": { "type": "string", "enum": ["wms", "arcgis", "geojson"] },
+          "service_kind": { "type": "string", "enum": ["ImageServer", "MapServer", "wms", "geojson"] },
+          "url": { "type": "string", "format": "uri" },
+          "layer_name": { "type": "string" },
+          "attribution": { "type": "string" },
+          "portal_url": { "type": ["string", "null"], "format": "uri" },
+          "inspect_key": { "type": ["string", "null"] },
+          "default_opacity": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "apbd_summary": {
+      "type": ["object", "null"],
+      "required": [
+        "fiscal_year",
+        "total_revenue_idr",
+        "pad_idr",
+        "local_tax_idr",
+        "source_label",
+        "source_url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fiscal_year": { "type": "integer", "minimum": 2020, "maximum": 2035 },
+        "total_revenue_idr": { "type": "number", "minimum": 0 },
+        "pad_idr": { "type": "number", "minimum": 0 },
+        "local_tax_idr": { "type": "number", "minimum": 0 },
+        "source_label": { "type": "string", "minLength": 2 },
+        "source_url": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}

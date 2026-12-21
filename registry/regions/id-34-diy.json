@@ -1,0 +1,67 @@
+{
+  "code": "34",
+  "name": "Daerah Istimewa Yogyakarta",
+  "province": "Daerah Istimewa Yogyakarta",
+  "aliases": [
+    "Daerah Istimewa Yogyakarta",
+    "D.I. Yogyakarta",
+    "DIY",
+    "Bantul",
+    "Kabupaten Bantul",
+    "Sleman",
+    "Kabupaten Sleman",
+    "Kulon Progo",
+    "Kabupaten Kulon Progo",
+    "Gunungkidul",
+    "Kabupaten Gunungkidul"
+  ],
+  "bbox": [110.0, -8.21, 110.84, -7.54],
+  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp_waris": 300000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "Mengacu standar minimal UU HKPD dan Perda masing-masing Kabupaten di DIY",
+  "bapenda_pbb_url": null,
+  "bapenda_bphtb_url": null,
+  "layers": [
+    {
+      "id": "diy-rtrw-pola-ruang-prov",
+      "name": "Pola Ruang RTRW (DISPERTARU DIY)",
+      "category": "tata_ruang",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://geoportal.jogjaprov.go.id/server/rest/services/DISPERTARU/34_DISPERTARU_POLARUANGRTRW_AR/MapServer",
+      "layer_name": "0",
+      "attribution": "DISPERTARU DIY (Geoportal Jogjaprov)",
+      "portal_url": "https://geoportal.jogjaprov.go.id/",
+      "inspect_key": "pola_ruang",
+      "default_opacity": 0.55
+    },
+    {
+      "id": "diy-lsd-prov",
+      "name": "Lahan Sawah Dilindungi (DISPERTARU DIY)",
+      "category": "pertanahan",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://geoportal.jogjaprov.go.id/server/rest/services/DISPERTARU/Lahan_Sawah_Dilindungi/MapServer",
+      "layer_name": "0",
+      "attribution": "DISPERTARU DIY (Geoportal Jogjaprov)",
+      "portal_url": "https://geoportal.jogjaprov.go.id/",
+      "inspect_key": "lsd_diy",
+      "default_opacity": 0.55
+    },
+    {
+      "id": "diy-tanah-desa-prov",
+      "name": "Tanah Kas Desa (DISPERTARU DIY)",
+      "category": "pertanahan",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://geoportal.jogjaprov.go.id/server/rest/services/DISPERTARU/Tanah_Desa_DIY/MapServer",
+      "layer_name": "0",
+      "attribution": "DISPERTARU DIY (Geoportal Jogjaprov)",
+      "portal_url": "https://geoportal.jogjaprov.go.id/",
+      "inspect_key": "tanah_desa_diy",
+      "default_opacity": 0.55
+    }
+  ],
+  "apbd_summary": null
+}

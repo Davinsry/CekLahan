@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ceklahan.org/schemas/community-notes.schema.json",
+  "title": "CekLahan Community Notes GeoJSON",
+  "type": "object",
+  "required": ["type", "features"],
+  "additionalProperties": false,
+  "properties": {
+    "type": { "const": "FeatureCollection" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "region": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "const": "Feature" },
+          "geometry": {
+            "type": "object",
+            "required": ["type", "coordinates"],
+            "additionalProperties": false,
+            "properties": {
+              "type": { "const": "Point" },
+              "coordinates": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": [
+                  { "type": "number", "minimum": 95, "maximum": 141.5 },
+                  { "type": "number", "minimum": -11.5, "maximum": 6.5 }
+                ]
+              }
+            }
+          },
+          "properties": {
+            "type": "object",
+            "required": ["id", "category", "title", "summary", "reported_at", "record_status"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "category": {
+                "type": "string",
+                "enum": ["Banjir Lokal", "Air Tanah", "ISP Fiber", "Keamanan/Kebisingan", "Akses Jalan"]
+              },
+              "title": { "type": "string", "minLength": 4, "maxLength": 100 },
+              "summary": { "type": "string", "minLength": 10, "maxLength": 500 },
+              "reported_at": { "type": "string", "format": "date" },
+              "area_label": { "type": "string" },
+              "record_status": {
+                "type": "string",
+                "enum": ["contoh-skema", "terverifikasi-komunitas"]
+              },
+              "source_pr": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

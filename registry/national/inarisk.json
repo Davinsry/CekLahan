@@ -1,0 +1,87 @@
+{
+  "provider": "InaRISK BNPB",
+  "source_url": "https://inarisk.bnpb.go.id/",
+  "notes": "Layanan ArcGIS ImageServer resmi dari Badan Nasional Penanggulangan Bencana (BNPB) melalui gis.bnpb.go.id.",
+  "layers": [
+    {
+      "id": "inarisk-banjir",
+      "name": "Bahaya Banjir (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir/ImageServer",
+      "layer_name": "layer_bahaya_banjir",
+      "raster_function": "index_bahaya_banjir",
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.6,
+      "inspect_key": "banjir",
+      "description": "Indeks bahaya banjir nasional berdasarkan kajian risiko bencana BNPB.",
+      "legend": [
+        { "label": "Rendah (0.01 - 0.33)", "color": "#2E7D32" },
+        { "label": "Sedang (0.34 - 0.66)", "color": "#F9A825" },
+        { "label": "Tinggi (0.67 - 1.00)", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-gempa",
+      "name": "Bahaya Gempa Bumi (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_gempabumi/ImageServer",
+      "layer_name": "layer_bahaya_gempabumi",
+      "raster_function": "layer_bahaya_gempabumi",
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.55,
+      "inspect_key": "gempa",
+      "description": "Indeks bahaya guncangan gempa bumi nasional dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-longsor",
+      "name": "Bahaya Tanah Longsor (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_tanah_longsor/ImageServer",
+      "layer_name": "layer_bahaya_tanah_longsor",
+      "raster_function": "layer_bahaya_tanah_longsor",
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.6,
+      "inspect_key": "longsor",
+      "description": "Indeks bahaya tanah longsor nasional dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-tsunami",
+      "name": "Bahaya Tsunami (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_tsunami/ImageServer",
+      "layer_name": "layer_bahaya_tsunami",
+      "raster_function": "layer_bahaya_tsunami",
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.6,
+      "inspect_key": "tsunami",
+      "description": "Indeks bahaya tsunami wilayah pesisir Indonesia dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#1E88E5" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "provider": "Badan Geologi Kementerian ESDM",
+  "source_url": "https://geoportal.esdm.go.id/",
+  "notes": "Layanan ArcGIS MapServer resmi dari Geoportal Kementerian ESDM dan Badan Geologi.",
+  "layers": [
+    {
+      "id": "esdm-gerakan-tanah",
+      "name": "Kerentanan Gerakan Tanah (ESDM)",
+      "category": "geologi",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://geoportal.esdm.go.id/gis4/rest/services/BGV_GT/Zona_Kerentanan_Gerakan_Tanah/MapServer",
+      "layer_name": "0",
+      "raster_function": null,
+      "attribution": "Badan Geologi ESDM",
+      "portal_url": "https://geoportal.esdm.go.id/",
+      "default_opacity": 0.55,
+      "inspect_key": "gerakan_tanah",
+      "description": "Zona kerentanan gerakan tanah skala 1:50.000 dari PVMBG Badan Geologi.",
+      "legend": [
+        { "label": "Sangat Rendah", "color": "#2E7D32" },
+        { "label": "Rendah", "color": "#66BB6A" },
+        { "label": "Menengah", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "esdm-likuefaksi",
+      "name": "Kerentanan Likuefaksi (InaRISK / ESDM)",
+      "category": "geologi",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_likuefaksi/ImageServer",
+      "layer_name": "0",
+      "raster_function": "layer_bahaya_likuefaksi",
+      "attribution": "InaRISK BNPB / Badan Geologi ESDM",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.55,
+      "inspect_key": "likuefaksi",
+      "description": "Indeks bahaya kerentanan likuefaksi tanah nasional dari InaRISK BNPB dan Badan Geologi ESDM.",
+      "legend": [
+        { "label": "Rendah (0.01 - 0.33)", "color": "#2E7D32" },
+        { "label": "Sedang (0.34 - 0.66)", "color": "#F9A825" },
+        { "label": "Tinggi (0.67 - 1.00)", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "esdm-patahan-aktif",
+      "name": "Patahan / Sesar Aktif (ESDM)",
+      "category": "geologi",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://geoportal.esdm.go.id/gis4/rest/services/BGS_PM/Patahan_Aktif_Skala_Besar/MapServer",
+      "layer_name": "0",
+      "raster_function": null,
+      "attribution": "Badan Geologi ESDM",
+      "portal_url": "https://geoportal.esdm.go.id/",
+      "default_opacity": 0.8,
+      "inspect_key": "patahan_aktif",
+      "description": "Garis sesar atau patahan aktif yang dipetakan oleh Pusat Survei Geologi ESDM.",
+      "legend": [
+        { "label": "Jalur Patahan Aktif", "color": "#B71C1C" }
+      ]
+    }
+  ]
+}

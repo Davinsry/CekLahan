@@ -1,0 +1,19 @@
+{
+  "code": "32.73",
+  "name": "Kota Bandung",
+  "province": "Jawa Barat",
+  "aliases": [
+    "Kota Bandung",
+    "Bandung City",
+    "Bandung"
+  ],
+  "bbox": [107.545, -6.97, 107.735, -6.84],
+  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp_waris": 300000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "Perda Kota Bandung tentang Pajak Daerah dan Retribusi Daerah (mengacu UU HKPD)",
+  "bapenda_pbb_url": "https://mpp.bandung.go.id/",
+  "bapenda_bphtb_url": "https://bapenda.bandung.go.id/",
+  "layers": [],
+  "apbd_summary": null
+}

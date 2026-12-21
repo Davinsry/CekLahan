@@ -1,0 +1,25 @@
+{
+  "code": "35.78",
+  "name": "Kota Surabaya",
+  "province": "Jawa Timur",
+  "aliases": [
+    "Kota Surabaya",
+    "Surabaya"
+  ],
+  "bbox": [112.6, -7.355, 112.845, -7.19],
+  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp_waris": 300000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "Perda Kota Surabaya tentang Pajak Daerah dan Retribusi Daerah (mengacu UU HKPD)",
+  "bapenda_pbb_url": "https://pbb.surabaya.go.id/",
+  "bapenda_bphtb_url": "https://bapenda.surabaya.go.id/",
+  "layers": [],
+  "apbd_summary": {
+    "fiscal_year": 2025,
+    "total_revenue_idr": 11660000000000,
+    "pad_idr": 8320000000000,
+    "local_tax_idr": 6920000000000,
+    "source_label": "SIKD DJPK Kemenkeu (APBD 2025)",
+    "source_url": "https://djpk.kemenkeu.go.id/portal/data/apbd"
+  }
+}

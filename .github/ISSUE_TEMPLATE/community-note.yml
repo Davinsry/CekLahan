@@ -1,0 +1,51 @@
+name: Tambah Catatan Warga
+description: Laporkan kondisi mikro lapangan (banjir lokal, air tanah, ISP fiber, akses jalan) untuk ditambahkan ke registry GeoJSON CekLahan.
+title: "[Catatan Warga] "
+labels: ["community-note", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Terima kasih telah berkontribusi catatan lapangan untuk CekLahan.
+        **Mohon jangan mencantumkan data pribadi (NIK, nomor HP, nama pemilik tanah/rumah).**
+  - type: input
+    id: coordinates
+    attributes:
+      label: Koordinat (Latitude, Longitude)
+      description: Contoh -6.17540, 106.82720 (otomatis terisi jika dibuka dari aplikasi CekLahan)
+      placeholder: "-6.17540, 106.82720"
+    validations:
+      required: true
+  - type: input
+    id: area
+    attributes:
+      label: Wilayah (Kelurahan / Kecamatan / Kab-Kota)
+      placeholder: "Gambir, Jakarta Pusat"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Kategori Catatan
+      options:
+        - Banjir Lokal
+        - Air Tanah
+        - ISP Fiber
+        - Keamanan/Kebisingan
+        - Akses Jalan
+    validations:
+      required: true
+  - type: input
+    id: note_title
+    attributes:
+      label: Judul Singkat
+      placeholder: "Contoh: Genangan semata kaki di gang saat hujan deras > 1 jam"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Ringkasan Kondisi Lapangan
+      description: Jelaskan secara objektif dan spesifik (10 sampai 500 karakter).
+    validations:
+      required: true

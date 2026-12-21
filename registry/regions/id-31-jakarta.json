@@ -1,0 +1,64 @@
+{
+  "code": "31",
+  "name": "DKI Jakarta",
+  "province": "DKI Jakarta",
+  "aliases": [
+    "DKI Jakarta",
+    "Daerah Khusus Ibukota Jakarta",
+    "Jakarta",
+    "Jakarta Pusat",
+    "Jakarta Selatan",
+    "Jakarta Barat",
+    "Jakarta Timur",
+    "Jakarta Utara",
+    "Kota Administrasi Jakarta Pusat",
+    "Kota Administrasi Jakarta Selatan",
+    "Kota Administrasi Jakarta Barat",
+    "Kota Administrasi Jakarta Timur",
+    "Kota Administrasi Jakarta Utara",
+    "Kepulauan Seribu"
+  ],
+  "bbox": [106.68, -6.375, 106.98, -6.08],
+  "bphtb_npoptkp": 250000000,
+  "bphtb_npoptkp_waris": 350000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "Perda Provinsi DKI Jakarta No. 1 Tahun 2024 tentang Pajak Daerah dan Retribusi Daerah",
+  "bapenda_pbb_url": "https://pajakonline.jakarta.go.id/",
+  "bapenda_bphtb_url": "https://ebphtb.jakarta.go.id/",
+  "layers": [
+    {
+      "id": "dki-persil-bpn",
+      "name": "Bidang Tanah Terdaftar (BPN / Jakarta Satu)",
+      "category": "pertanahan",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://jakartasatu.jakarta.go.id/server/rest/services/BPN/Persil_BPN_2021_map/MapServer",
+      "layer_name": "0",
+      "attribution": "BPN DKI / Jakarta Satu",
+      "portal_url": "https://bhumi.atrbpn.go.id/peta",
+      "inspect_key": "bidang_tanah",
+      "default_opacity": 0.65
+    },
+    {
+      "id": "dki-rdtr-2022",
+      "name": "Pola Ruang RDTR 2022 (DKI Jakarta)",
+      "category": "tata_ruang",
+      "type": "arcgis",
+      "service_kind": "MapServer",
+      "url": "https://tataruang.jakarta.go.id/server/rest/services/RDTR_2022/Rencana_Pola_Ruang_RDTR_2022/MapServer",
+      "layer_name": "0",
+      "attribution": "DCKTRP DKI Jakarta (RDTR 2022)",
+      "portal_url": "https://jakartasatu.jakarta.go.id/",
+      "inspect_key": "pola_ruang",
+      "default_opacity": 0.55
+    }
+  ],
+  "apbd_summary": {
+    "fiscal_year": 2025,
+    "total_revenue_idr": 81730000000000,
+    "pad_idr": 54190000000000,
+    "local_tax_idr": 48000000000000,
+    "source_label": "SIKD DJPK Kemenkeu (APBD 2025)",
+    "source_url": "https://djpk.kemenkeu.go.id/portal/data/apbd"
+  }
+}

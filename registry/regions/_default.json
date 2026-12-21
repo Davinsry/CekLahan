@@ -1,0 +1,15 @@
+{
+  "code": "_default",
+  "name": "Standar Minimal Nasional (Fallback)",
+  "province": null,
+  "aliases": [],
+  "bbox": null,
+  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp_waris": 300000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "UU No. 1 Tahun 2022 tentang HKPD (batas minimal nasional Rp80.000.000, tarif maksimal 5%)",
+  "bapenda_pbb_url": null,
+  "bapenda_bphtb_url": null,
+  "layers": [],
+  "apbd_summary": null
+}

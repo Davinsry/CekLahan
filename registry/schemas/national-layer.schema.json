@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ceklahan.org/schemas/national-layer.schema.json",
+  "title": "CekLahan National Spatial Layer Registry",
+  "type": "object",
+  "required": ["provider", "source_url", "layers"],
+  "additionalProperties": false,
+  "properties": {
+    "provider": { "type": "string", "minLength": 2 },
+    "source_url": { "type": "string", "format": "uri" },
+    "notes": { "type": "string" },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "type",
+          "url",
+          "layer_name",
+          "attribution",
+          "default_opacity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "name": { "type": "string", "minLength": 2 },
+          "category": {
+            "type": "string",
+            "enum": ["bencana", "geologi", "pertanahan", "tata_ruang", "lingkungan"]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["wms", "arcgis", "geojson"]
+          },
+          "service_kind": {
+            "type": "string",
+            "enum": ["ImageServer", "MapServer", "wms", "geojson"]
+          },
+          "url": { "type": "string", "format": "uri" },
+          "layer_name": { "type": "string" },
+          "raster_function": { "type": ["string", "null"] },
+          "attribution": { "type": "string", "minLength": 2 },
+          "portal_url": { "type": "string", "format": "uri" },
+          "default_opacity": { "type": "number", "minimum": 0, "maximum": 1 },
+          "inspect_key": { "type": ["string", "null"] },
+          "description": { "type": "string" },
+          "legend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "color"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "minLength": 1 },
+                "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "ceklahan",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Platform WebGIS open-source untuk cek kondisi lahan, risiko bencana, lingkungan, dan estimasi pajak properti di seluruh Indonesia tanpa login.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "registry:validate": "tsx scripts/validate-registry.ts",
+    "registry:health": "tsx scripts/health-check-registry.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "ioredis": "^5.4.2",
+    "maplibre-gl": "^5.1.0",
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.0.14",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "eslint": "^9.22.0",
+    "eslint-config-next": "^15.2.4",
+    "tailwindcss": "^4.0.14",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

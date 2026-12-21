@@ -1,0 +1,18 @@
+{
+  "code": "51.71",
+  "name": "Kota Denpasar",
+  "province": "Bali",
+  "aliases": [
+    "Kota Denpasar",
+    "Denpasar"
+  ],
+  "bbox": [115.17, -8.75, 115.275, -8.59],
+  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp_waris": 300000000,
+  "bphtb_rate": 0.05,
+  "bphtb_reference": "Perda Kota Denpasar tentang Pajak Daerah dan Retribusi Daerah (mengacu UU HKPD)",
+  "bapenda_pbb_url": "https://bapenda.baliprov.go.id/",
+  "bapenda_bphtb_url": "https://bphtb.denpasarkota.go.id/",
+  "layers": [],
+  "apbd_summary": null
+}
