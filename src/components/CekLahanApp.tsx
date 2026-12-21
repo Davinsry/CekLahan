@@ -5,10 +5,21 @@ import type {
   CommunityNoteItem,
   InspectResponse,
   NationalLayerConfig,
+  PoiCategoryId,
   RedFlagItem,
+  RiskDisplayMode,
   ScoreWeights,
+  SearchStatItem,
   WaybackRelease,
 } from '@/lib/types';
+import { DEFAULT_ENABLED_POI_CATEGORIES } from '@/lib/poi-filters';
+import {
+  clearLocalSearchStats,
+  loadLocalSearchStats,
+  recordLocalSearchStat,
+} from '@/lib/search-stats';
+import type { GeocodeHit } from './SearchBox';
+import { OnboardingOverlay, type CookieConsentLevel } from './OnboardingOverlay';
 import type { IsochroneMode, IsochroneResult } from '@/lib/upstream/isochrone';
 import { isValidIndonesiaCoordinate } from '@/lib/geo';
 import { calculateCompatibilityScore, DEFAULT_SCORE_WEIGHTS } from '@/lib/score';
@@ -48,13 +59,23 @@ export function CekLahanApp({
   const [satelliteSource, setSatelliteSource] = useState<SatelliteSourceId>('standard');
   const [currentZoom, setCurrentZoom] = useState<number>(4.5);
 
-  const [cardsOpen, setCardsOpen] = useState(true);
-  const [sidebarView, setSidebarView] = useState<SidebarView>('layers');
+  // Sidebar dimulai tertutup agar peta penuh saat pertama kali dibuka.
+  const [cardsOpen, setCardsOpen] = useState(false);
+  const [sidebarView, setSidebarView] = useState<SidebarView>('inspect');
+  const [onboardingMode, setOnboardingMode] = useState<'welcome' | 'tutorial' | 'closed'>('closed');
+  const [cookieConsent, setCookieConsent] = useState<CookieConsentLevel>('essential');
 
   const [mobileLayerDrawerOpen, setMobileLayerDrawerOpen] = useState(false);
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<'layers' | 'settings'>('layers');
   const [showCommunityPins, setShowCommunityPins] = useState(true);
   const [showPoiLabels, setShowPoiLabels] = useState(true);
   const [showSatelliteRoads, setShowSatelliteRoads] = useState(true);
+  const [riskDisplayMode, setRiskDisplayMode] = useState<RiskDisplayMode>('standard');
+  const [enabledPoiCategories, setEnabledPoiCategories] = useState<Record<PoiCategoryId, boolean>>(
+    DEFAULT_ENABLED_POI_CATEGORIES
+  );
+  const [localSearchStats, setLocalSearchStats] = useState<SearchStatItem[]>([]);
+  const [communityNotes, setCommunityNotes] = useState<CommunityNoteItem[]>(initialCommunityNotes);
 
   const [layerStates, setLayerStates] = useState<Record<string, ActiveLayerState>>(() => {
     const initial: Record<string, ActiveLayerState> = {};
@@ -79,6 +100,7 @@ export function CekLahanApp({
     lat: number;
     lng: number;
     zoom?: number;
+    bbox?: [number, number, number, number] | null;
     seq: number;
   } | null>(null);
   const [inspectLoading, setInspectLoading] = useState(false);
@@ -127,6 +149,118 @@ export function CekLahanApp({
 
     const savedPins = window.localStorage.getItem('ceklahan-show-community-pins');
     if (savedPins === 'false') setShowCommunityPins(false);
+
+    const savedRiskMode = window.localStorage.getItem('ceklahan-risk-mode');
+    if (savedRiskMode === 'circle' || savedRiskMode === 'standard') {
+      setRiskDisplayMode(savedRiskMode);
+    }
+
+    try {
+      const savedPoiCats = window.localStorage.getItem('ceklahan-poi-cats');
+      if (savedPoiCats) {
+        const parsed = JSON.parse(savedPoiCats) as Partial<Record<PoiCategoryId, boolean>>;
+        setEnabledPoiCategories({ ...DEFAULT_ENABLED_POI_CATEGORIES, ...parsed });
+      }
+    } catch {
+      // Abaikan JSON preferensi corrupt.
+    }
+
+    const consentMatch = document.cookie.match(/(?:^|;\s*)ceklahan_consent=([^;]+)/);
+    const savedConsent = consentMatch?.[1] as CookieConsentLevel | undefined;
+    const params = new URLSearchParams(window.location.search);
+    const hasCoords = Boolean(params.get('lat') && params.get('lng'));
+    if (savedConsent === 'all' || savedConsent === 'essential') {
+      setCookieConsent(savedConsent);
+      if (savedConsent === 'all') {
+        setLocalSearchStats(loadLocalSearchStats());
+      }
+    } else if (!hasCoords) {
+      setOnboardingMode('welcome');
+    }
+  }, []);
+
+  const handleStartOnboarding = useCallback((consent: CookieConsentLevel) => {
+    setCookieConsent(consent);
+    document.cookie = `ceklahan_consent=${consent}; path=/; max-age=31536000; SameSite=Lax`;
+    if (consent === 'all') {
+      setLocalSearchStats(loadLocalSearchStats());
+    }
+    setCardsOpen(false);
+    setOnboardingMode('tutorial');
+  }, []);
+
+  const handleFinishTutorial = useCallback(() => {
+    setOnboardingMode('closed');
+  }, []);
+
+  const handleChangeRiskDisplayMode = useCallback((mode: RiskDisplayMode) => {
+    setRiskDisplayMode(mode);
+    window.localStorage.setItem('ceklahan-risk-mode', mode);
+  }, []);
+
+  const handleTogglePoiCategory = useCallback((id: PoiCategoryId) => {
+    setEnabledPoiCategories((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      window.localStorage.setItem('ceklahan-poi-cats', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const handleSetAllPoiCategories = useCallback((enabled: boolean) => {
+    const next: Record<PoiCategoryId, boolean> = {
+      masjid: enabled,
+      kesehatan: enabled,
+      pendidikan: enabled,
+      belanja: enabled,
+      transport: enabled,
+      taman: enabled,
+      sungai: enabled,
+    };
+    setEnabledPoiCategories(next);
+    window.localStorage.setItem('ceklahan-poi-cats', JSON.stringify(next));
+  }, []);
+
+  const recordSearchArea = useCallback(
+    (rawLabel: string) => {
+      if (!rawLabel.trim()) return;
+      if (cookieConsent === 'all') {
+        setLocalSearchStats(recordLocalSearchStat(rawLabel));
+      }
+      void fetch('/api/search-stats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label: rawLabel }),
+      }).catch(() => undefined);
+    },
+    [cookieConsent]
+  );
+
+  const handleNoteCreated = useCallback((note: CommunityNoteItem) => {
+    setCommunityNotes((prev) => [note, ...prev.filter((n) => n.id !== note.id)]);
+    setInspectData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        communityNotes: {
+          ...prev.communityNotes,
+          notes: [note, ...prev.communityNotes.notes.filter((n) => n.id !== note.id)],
+        },
+      };
+    });
+  }, []);
+
+  const handleNoteDeleted = useCallback((noteId: string) => {
+    setCommunityNotes((prev) => prev.filter((n) => n.id !== noteId));
+    setInspectData((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        communityNotes: {
+          ...prev.communityNotes,
+          notes: prev.communityNotes.notes.filter((n) => n.id !== noteId),
+        },
+      };
+    });
   }, []);
 
   const handleToggleCommunityPins = useCallback(() => {
@@ -268,7 +402,14 @@ export function CekLahanApp({
   }, []);
 
   const selectLocation = useCallback(
-    (lat: number, lng: number, shouldFly = false, zoom = 15) => {
+    (
+      lat: number,
+      lng: number,
+      shouldFly = false,
+      zoom = 15,
+      bbox?: [number, number, number, number] | null,
+      searchLabel?: string
+    ) => {
       if (!isValidIndonesiaCoordinate(lat, lng)) {
         showToast('Titik berada di luar wilayah geografis Indonesia.');
         return;
@@ -281,11 +422,22 @@ export function CekLahanApp({
       setMobileLayerDrawerOpen(false);
       syncUrlParams(coords, weights);
       if (shouldFly) {
-        setFlyTarget({ lat, lng, zoom, seq: Date.now() });
+        setFlyTarget({ lat, lng, zoom, bbox: bbox ?? null, seq: Date.now() });
+      }
+      if (searchLabel) {
+        recordSearchArea(searchLabel);
       }
       void runInspection(lat, lng);
     },
-    [runInspection, showToast, syncUrlParams, weights]
+    [recordSearchArea, runInspection, showToast, syncUrlParams, weights]
+  );
+
+  const handleSearchSelect = useCallback(
+    (lat: number, lng: number, label: string, hit?: GeocodeHit) => {
+      const targetZoom = hit?.isArea ? 13 : 15;
+      selectLocation(lat, lng, true, targetZoom, hit?.bbox ?? null, hit?.shortLabel || label);
+    },
+    [selectLocation]
   );
 
   useEffect(() => {
@@ -351,11 +503,17 @@ export function CekLahanApp({
     setShowPoiLabels(true);
     setShowSatelliteRoads(true);
     setShowCommunityPins(true);
+    setRiskDisplayMode('standard');
+    setEnabledPoiCategories(DEFAULT_ENABLED_POI_CATEGORIES);
+    setLocalSearchStats([]);
     try {
+      clearLocalSearchStats();
       window.localStorage.removeItem('ceklahan-weights');
       window.localStorage.removeItem('ceklahan-show-poi');
       window.localStorage.removeItem('ceklahan-show-sat-roads');
       window.localStorage.removeItem('ceklahan-show-community-pins');
+      window.localStorage.removeItem('ceklahan-risk-mode');
+      window.localStorage.removeItem('ceklahan-poi-cats');
     } catch {
       // Abaikan penyimpanan browser yang diblokir
     }
@@ -588,10 +746,11 @@ export function CekLahanApp({
           onMapClick={(lat, lng) => selectLocation(lat, lng, false)}
           highlightedRedFlag={highlightedRedFlag}
           isochroneGeoJson={isochroneGeoJson}
-          communityNotes={initialCommunityNotes}
+          communityNotes={communityNotes}
           showCommunityPins={showCommunityPins}
           showPoiLabels={showPoiLabels}
           showSatelliteRoads={showSatelliteRoads}
+          enabledPoiCategories={enabledPoiCategories}
           onSelectCommunityNote={(note) => {
             setActiveTab('catatan');
             selectLocation(note.lat, note.lng, true, 15.5);
@@ -599,7 +758,7 @@ export function CekLahanApp({
         />
 
         <DesktopTopCommandBar
-          onSelectSearchResult={(lat, lng) => selectLocation(lat, lng, true, 15)}
+          onSelectSearchResult={handleSearchSelect}
           linkCopied={linkCopied}
           onCopyShareLink={() => void handleCopyShareLink()}
         />
@@ -634,7 +793,16 @@ export function CekLahanApp({
           onTogglePoiLabels={handleTogglePoiLabels}
           showSatelliteRoads={showSatelliteRoads}
           onToggleSatelliteRoads={handleToggleSatelliteRoads}
+          riskDisplayMode={riskDisplayMode}
+          onChangeRiskDisplayMode={handleChangeRiskDisplayMode}
+          enabledPoiCategories={enabledPoiCategories}
+          onTogglePoiCategory={handleTogglePoiCategory}
+          onSetAllPoiCategories={handleSetAllPoiCategories}
+          localSearchStats={localSearchStats}
           onResetPreferences={handleResetPreferences}
+          onReplayTutorial={() => setOnboardingMode('tutorial')}
+          onNoteCreated={handleNoteCreated}
+          onNoteDeleted={handleNoteDeleted}
           selectedCoords={selectedCoords}
           inspectLoading={inspectLoading}
           inspectError={inspectError}
@@ -670,14 +838,22 @@ export function CekLahanApp({
       <TopSearchBar
         activeLayerCount={activeLayerCount}
         layerDrawerOpen={mobileLayerDrawerOpen}
-        onToggleLayerDrawer={() => setMobileLayerDrawerOpen((v) => !v)}
-        onSelectSearchResult={(lat, lng) => selectLocation(lat, lng, true, 15)}
+        onToggleLayerDrawer={() => {
+          setMobileDrawerTab('layers');
+          setMobileLayerDrawerOpen((v) => (mobileDrawerTab === 'layers' ? !v : true));
+        }}
+        onOpenMobileSettings={() => {
+          setMobileDrawerTab('settings');
+          setMobileLayerDrawerOpen((v) => (mobileDrawerTab === 'settings' ? !v : true));
+        }}
+        onSelectSearchResult={handleSearchSelect}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
 
       <LayerControlDrawer
         open={mobileLayerDrawerOpen}
+        initialTab={mobileDrawerTab}
         onClose={() => setMobileLayerDrawerOpen(false)}
         basemap={basemap}
         onChangeBasemap={(next) => void handleChangeBasemap(next)}
@@ -698,6 +874,14 @@ export function CekLahanApp({
         onTogglePoiLabels={handleTogglePoiLabels}
         showSatelliteRoads={showSatelliteRoads}
         onToggleSatelliteRoads={handleToggleSatelliteRoads}
+        riskDisplayMode={riskDisplayMode}
+        onChangeRiskDisplayMode={handleChangeRiskDisplayMode}
+        enabledPoiCategories={enabledPoiCategories}
+        onTogglePoiCategory={handleTogglePoiCategory}
+        onSetAllPoiCategories={handleSetAllPoiCategories}
+        localSearchStats={localSearchStats}
+        onResetPreferences={handleResetPreferences}
+        onReplayTutorial={() => setOnboardingMode('tutorial')}
         githubRepoUrl={githubRepoUrl}
       />
 
@@ -718,6 +902,10 @@ export function CekLahanApp({
           }
         }}
         onCopyShareLink={() => void handleCopyShareLink()}
+        linkCopied={linkCopied}
+        riskDisplayMode={riskDisplayMode}
+        onNoteCreated={handleNoteCreated}
+        onNoteDeleted={handleNoteDeleted}
         highlightedRedFlagId={highlightedRedFlag?.id ?? null}
         onHighlightRedFlag={(flag) => setHighlightedRedFlag(flag)}
         isochroneActive={isochroneActive}
@@ -732,6 +920,12 @@ export function CekLahanApp({
         }
         onNotify={showToast}
         githubRepoUrl={githubRepoUrl}
+      />
+
+      <OnboardingOverlay
+        mode={onboardingMode}
+        onStart={handleStartOnboarding}
+        onFinishTutorial={handleFinishTutorial}
       />
 
       <Toast message={toastMessage} />

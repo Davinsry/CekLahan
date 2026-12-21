@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type {
   CompatibilityScoreResult,
   HazardMetric,
   InspectResponse,
   RedFlagItem,
+  RiskDisplayMode,
   RiskLevel,
   ScoreWeights,
 } from '@/lib/types';
@@ -29,16 +30,33 @@ interface SummaryTabProps {
   onHighlightRedFlag: (item: RedFlagItem) => void;
   onNotify?: (message: string) => void;
   modularCards?: boolean;
+  riskDisplayMode?: RiskDisplayMode;
 }
 
-const RISK_STYLES: Record<RiskLevel, { label: string; bg: string; ink: string }> = {
-  rendah: { label: 'Rendah', bg: 'var(--status-low-bg)', ink: 'var(--status-low-ink)' },
-  sedang: { label: 'Sedang', bg: 'var(--status-mid-bg)', ink: 'var(--status-mid-ink)' },
-  tinggi: { label: 'Tinggi', bg: 'var(--status-high-bg)', ink: 'var(--status-high-ink)' },
+const RISK_STYLES: Record<RiskLevel, { label: string; bg: string; ink: string; stroke: string }> = {
+  rendah: {
+    label: 'Rendah',
+    bg: 'var(--status-low-bg)',
+    ink: 'var(--status-low-ink)',
+    stroke: '#16A34A',
+  },
+  sedang: {
+    label: 'Sedang',
+    bg: 'var(--status-mid-bg)',
+    ink: 'var(--status-mid-ink)',
+    stroke: '#D97706',
+  },
+  tinggi: {
+    label: 'Tinggi',
+    bg: 'var(--status-high-bg)',
+    ink: 'var(--status-high-ink)',
+    stroke: '#DC2626',
+  },
   tidak_tersedia: {
     label: 'Tidak Tersedia',
     bg: 'var(--status-na-bg)',
     ink: 'var(--status-na-ink)',
+    stroke: '#64748B',
   },
 };
 
@@ -46,7 +64,18 @@ function shortDisasterName(label: string): string {
   return label
     .replace(/\s*\(InaRISK\)/i, '')
     .replace(/^Bahaya\s+/i, '')
+    .replace(/^Letusan\s+/i, '')
     .trim();
+}
+
+function indexScaleExplanation(metric: HazardMetric): string {
+  if (metric.status !== 'ok' || metric.numericValue === null) {
+    return 'Data dari server instansi sumber sementara tidak merespons (timeout/sibuk). Nilai ini dikecualikan dari pembagi skor.';
+  }
+  if (metric.numericValue === 0) {
+    return 'Nilai 0.00 berarti titik berada di luar poligon zona bahaya makro InaRISK BNPB (sangat rendah). Tetap cek drainase dan riwayat genangan lokal di lapangan.';
+  }
+  return `Nilai ${metric.numericValue.toFixed(2)} pada skala indeks bahaya 0.00 (aman) sampai 1.00 (sangat rawan).`;
 }
 
 function copyCoordsBestEffort(
@@ -64,40 +93,164 @@ function copyCoordsBestEffort(
   }
 }
 
+function SafetyRing({ metric }: { metric: HazardMetric }) {
+  const radius = 15;
+  const circumference = 2 * Math.PI * radius;
+  const available = metric.status === 'ok' && metric.numericValue !== null;
+  const safePct = available
+    ? Math.round((1 - Math.max(0, Math.min(1, metric.numericValue ?? 0))) * 100)
+    : 0;
+  const offset = available ? circumference - (safePct / 100) * circumference : circumference;
+  const stroke = RISK_STYLES[metric.level].stroke;
+
+  return (
+    <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
+      <svg viewBox="0 0 38 38" className="h-10 w-10 -rotate-90" aria-hidden="true">
+        <circle cx="19" cy="19" r={radius} fill="none" stroke="var(--border-subtle)" strokeWidth="3.5" />
+        <circle
+          cx="19"
+          cy="19"
+          r={radius}
+          fill="none"
+          stroke={stroke}
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="font-mono-tabular absolute text-[9px] font-bold" style={{ color: 'var(--ink-primary)' }}>
+        {available ? `${safePct}%` : '-'}
+      </span>
+    </div>
+  );
+}
+
 function CompactDisasterTile({
   metric,
   lat,
   lng,
   onNotify,
+  displayMode,
 }: {
   metric: HazardMetric;
   lat: number;
   lng: number;
   onNotify?: (message: string) => void;
+  displayMode: RiskDisplayMode;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  const open = pinnedOpen || hoverOpen;
   const style = RISK_STYLES[metric.level];
   const portalLink = buildPortalLocationUrl(metric, lat, lng);
 
+  useEffect(() => {
+    if (!pinnedOpen) return;
+    function onOutside(e: MouseEvent) {
+      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
+        setPinnedOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setPinnedOpen(false);
+        setHoverOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [pinnedOpen]);
+
   return (
-    <div className="hud-tile flex flex-col justify-between p-2">
-      <div>
-        <div className="flex items-center justify-between gap-1">
-          <h4 className="truncate text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-            {shortDisasterName(metric.label)}
-          </h4>
+    <div ref={wrapperRef} className="hud-tile relative flex flex-col justify-between p-2">
+      <div className="flex items-center justify-between gap-1">
+        <h4 className="truncate text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+          {shortDisasterName(metric.label)}
+        </h4>
+        <div
+          className="relative"
+          onMouseEnter={() => setHoverOpen(true)}
+          onMouseLeave={() => setHoverOpen(false)}
+        >
           <button
             type="button"
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
-            aria-label={`Info ${metric.label}`}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px]"
-            style={{ color: 'var(--ink-secondary)' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              setPinnedOpen((v) => !v);
+            }}
+            aria-expanded={open}
+            aria-label={`Penjelasan ${metric.label}`}
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] transition-colors hover:opacity-80"
+            style={{ color: open ? 'var(--brand-text)' : 'var(--ink-secondary)' }}
           >
             <InfoIcon className="h-3.5 w-3.5" />
           </button>
-        </div>
 
+          {open && (
+            <div
+              role="tooltip"
+              className="ceklahan-popover-enter fixed right-3 left-3 bottom-24 z-50 rounded-lg border p-2.5 text-[11px] leading-snug md:absolute md:right-0 md:bottom-full md:left-auto md:mb-1.5 md:w-60"
+              style={{
+                backgroundColor: 'var(--surface-elevated)',
+                borderColor: 'var(--border-interactive)',
+                boxShadow: 'var(--shadow-float)',
+                color: 'var(--ink-secondary)',
+              }}
+            >
+              <p className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                {metric.label}
+              </p>
+              <p className="mt-1">{indexScaleExplanation(metric)}</p>
+              <p className="mt-1 text-[10px]">
+                Skala: 0.00 Aman | 0.01-0.33 Rendah | 0.34-0.66 Sedang | 0.67-1.00 Tinggi
+              </p>
+              <a
+                href={portalLink.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={portalLink.hint}
+                onClick={() => {
+                  if (!portalLink.supportsCoordinateDeepLink) {
+                    copyCoordsBestEffort(lat, lng, metric.source, onNotify);
+                  }
+                }}
+                className="mt-1.5 inline-flex items-center gap-1 font-semibold underline"
+                style={{ color: 'var(--brand-text)' }}
+              >
+                <span>Buka {metric.source}</span>
+                <ExternalIcon className="h-3 w-3" />
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {displayMode === 'circle' ? (
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <SafetyRing metric={metric} />
+          <div className="min-w-0 text-right">
+            <span
+              className="inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[10px] font-semibold"
+              style={{ backgroundColor: style.bg, color: style.ink }}
+            >
+              <RiskShapeIcon level={metric.level} className="h-2.5 w-2.5" />
+              <span>{style.label}</span>
+            </span>
+            {metric.numericValue !== null && (
+              <p className="font-mono-tabular mt-0.5 text-[10px]" style={{ color: 'var(--ink-secondary)' }}>
+                Indeks {metric.numericValue.toFixed(2)}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : (
         <div className="mt-1 flex items-center justify-between gap-1">
           <span
             className="inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold"
@@ -114,31 +267,6 @@ function CompactDisasterTile({
               {metric.numericValue.toFixed(2)}
             </span>
           )}
-        </div>
-      </div>
-
-      {expanded && (
-        <div
-          className="mt-2 border-t pt-2 text-[11px] leading-snug"
-          style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-secondary)' }}
-        >
-          <p>{metric.detail}</p>
-          <a
-            href={portalLink.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={portalLink.hint}
-            onClick={() => {
-              if (!portalLink.supportsCoordinateDeepLink) {
-                copyCoordsBestEffort(lat, lng, metric.source, onNotify);
-              }
-            }}
-            className="mt-1 inline-flex items-center gap-1 font-semibold underline"
-            style={{ color: 'var(--brand-text)' }}
-          >
-            <span>{metric.source}</span>
-            <ExternalIcon className="h-3 w-3" />
-          </a>
         </div>
       )}
     </div>
@@ -161,7 +289,7 @@ function HazardRow({
   const portalLink = buildPortalLocationUrl(metric, lat, lng);
 
   return (
-    <div className="hud-tile p-2">
+    <div className="hud-tile relative p-2">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
@@ -241,6 +369,7 @@ export function SummaryTab({
   onHighlightRedFlag,
   onNotify,
   modularCards = false,
+  riskDisplayMode = 'standard',
 }: SummaryTabProps) {
   const [priorityOpen, setPriorityOpen] = useState(false);
 
@@ -256,7 +385,7 @@ export function SummaryTab({
   const weightFields: Array<{ key: keyof ScoreWeights; label: string }> = [
     { key: 'bencana', label: 'Keamanan Bencana & Geologi' },
     { key: 'lingkungan', label: 'Lingkungan & Red Flags' },
-    { key: 'aksesibilitas', label: 'Aksesibilitas Fasilitas' },
+    { key: 'aksesibilitas', label: 'Aksesibilitas & Transit' },
     { key: 'fisik', label: 'Fisik Lahan & Kualitas Udara' },
   ];
 
@@ -411,12 +540,12 @@ export function SummaryTab({
         className={cardClass}
         style={cardStyle}
       >
-        <div className="mb-2 flex items-center justify-between">
+        <div className="mb-2 flex items-center justify-between gap-2">
           <h3 className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
             Risiko Bencana
           </h3>
           <span className="text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
-            Sumber: InaRISK BNPB
+            InaRISK BNPB ({data.disasters.length})
           </span>
         </div>
 
@@ -428,6 +557,7 @@ export function SummaryTab({
               lat={data.coordinates.lat}
               lng={data.coordinates.lng}
               onNotify={onNotify}
+              displayMode={riskDisplayMode}
             />
           ))}
         </div>
@@ -526,7 +656,7 @@ export function SummaryTab({
         style={cardStyle}
       >
         <h3 className="mb-2 text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
-          Geologi, Pertanahan & Tata Ruang
+          Geologi, Pertanahan &amp; Tata Ruang
         </h3>
         <div className="space-y-1.5">
           {data.geology.map((item) => (

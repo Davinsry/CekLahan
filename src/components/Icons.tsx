@@ -359,3 +359,45 @@ export function StarIcon({ className = 'w-3 h-3' }: IconProps) {
     </svg>
   );
 }
+
+export function TrashIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path d="M4 7H20M9 7V4.5H15V7M6.5 7L7.5 19.5H16.5L17.5 7M10 11V16M14 11V16" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function PaperPlaneIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path d="M21 3L10 14M21 3L14.5 21L10 14L3 9.5L21 3Z" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function TrainIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <rect x="6" y="3" width="12" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M6 11H18M9 21L11 17M15 21L13 17M9.5 14H9.51M14.5 14H14.51" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function UserIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.9" />
+      <path d="M5 20C5.8 16.5 8.5 14.5 12 14.5C15.5 14.5 18.2 16.5 19 20" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function BarChartIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+      <path d="M4 20H20M7 16V10M12 16V5M17 16V12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}

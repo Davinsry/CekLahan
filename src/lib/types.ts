@@ -86,6 +86,8 @@ export interface CommunityNoteProperties {
   area_label?: string;
   record_status: 'contoh-skema' | 'terverifikasi-komunitas';
   source_pr?: string | null;
+  author_id?: string | null;
+  author_name?: string | null;
 }
 
 export interface CommunityNoteItem extends CommunityNoteProperties {
@@ -146,11 +148,29 @@ export interface RedFlagItem {
 }
 
 export type FacilityCategory =
+  | 'kereta'
   | 'kesehatan'
   | 'pendidikan'
   | 'belanja'
   | 'transportasi'
   | 'ibadah';
+
+export type RiskDisplayMode = 'standard' | 'circle';
+
+export type PoiCategoryId =
+  | 'masjid'
+  | 'kesehatan'
+  | 'pendidikan'
+  | 'belanja'
+  | 'transport'
+  | 'taman'
+  | 'sungai';
+
+export interface SearchStatItem {
+  areaKey: string;
+  label: string;
+  count: number;
+}
 
 export interface FacilityItem {
   id: string;

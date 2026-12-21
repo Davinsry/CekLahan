@@ -1,9 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import type { PoiCategoryId, RiskDisplayMode, SearchStatItem } from '@/lib/types';
 import { formatCompactCount } from '@/lib/github';
+import { POI_LEGEND_ITEMS } from '@/lib/poi-filters';
+import { AuthOtpBox } from './AuthOtpBox';
 import { ToggleSwitch } from './ToggleSwitch';
-import { DoubleChevronLeftIcon, ExternalIcon, StarIcon } from './Icons';
+import { BarChartIcon, DoubleChevronLeftIcon, ExternalIcon, StarIcon } from './Icons';
 
 interface SettingsContentProps {
   idPrefix: string;
@@ -13,27 +16,18 @@ interface SettingsContentProps {
   onToggleSatelliteRoads: () => void;
   showCommunityPins: boolean;
   onToggleCommunityPins: () => void;
+  riskDisplayMode: RiskDisplayMode;
+  onChangeRiskDisplayMode: (mode: RiskDisplayMode) => void;
+  enabledPoiCategories: Record<PoiCategoryId, boolean>;
+  onTogglePoiCategory: (id: PoiCategoryId) => void;
+  onSetAllPoiCategories: (enabled: boolean) => void;
+  localSearchStats: SearchStatItem[];
   onResetPreferences: () => void;
+  onReplayTutorial?: () => void;
   githubRepoUrl: string;
   githubStars?: number | null;
   onClose?: () => void;
 }
-
-const POI_LEGEND_ITEMS: Array<{
-  id: string;
-  label: string;
-  color: string;
-  bg: string;
-  shape: 'crescent' | 'cross' | 'cap' | 'bag' | 'bus' | 'tree' | 'wave';
-}> = [
-  { id: 'masjid', label: 'Masjid / Tempat Ibadah', color: '#5D4037', bg: '#FFFFFF', shape: 'crescent' },
-  { id: 'kesehatan', label: 'Rumah Sakit / Klinik', color: '#C62828', bg: '#FFFFFF', shape: 'cross' },
-  { id: 'pendidikan', label: 'Sekolah / Kampus', color: '#5D4037', bg: '#FFFFFF', shape: 'cap' },
-  { id: 'belanja', label: 'Pasar / Toko / Kuliner', color: '#D97706', bg: '#FFFFFF', shape: 'bag' },
-  { id: 'transport', label: 'Halte / Stasiun / Parkir', color: '#FFFFFF', bg: '#2563EB', shape: 'bus' },
-  { id: 'taman', label: 'Taman / Ruang Terbuka', color: '#2E7D32', bg: '#FFFFFF', shape: 'tree' },
-  { id: 'sungai', label: 'Sungai / Perairan', color: '#3488D6', bg: '#0F253A', shape: 'wave' },
-];
 
 function LegendGlyph({
   shape,
@@ -104,11 +98,42 @@ export function SettingsContent({
   onToggleSatelliteRoads,
   showCommunityPins,
   onToggleCommunityPins,
+  riskDisplayMode,
+  onChangeRiskDisplayMode,
+  enabledPoiCategories,
+  onTogglePoiCategory,
+  onSetAllPoiCategories,
+  localSearchStats,
   onResetPreferences,
+  onReplayTutorial,
   githubRepoUrl,
   githubStars = null,
   onClose,
 }: SettingsContentProps) {
+  const [chartScope, setChartScope] = useState<'local' | 'global'>('local');
+  const [globalStats, setGlobalStats] = useState<SearchStatItem[]>([]);
+  const [globalLoading, setGlobalLoading] = useState(false);
+
+  useEffect(() => {
+    if (chartScope !== 'global') return;
+    const controller = new AbortController();
+    setGlobalLoading(true);
+    fetch('/api/search-stats', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { items?: SearchStatItem[] } | null) => {
+        if (body && Array.isArray(body.items)) {
+          setGlobalStats(body.items);
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => setGlobalLoading(false));
+    return () => controller.abort();
+  }, [chartScope]);
+
+  const activeStats = (chartScope === 'local' ? localSearchStats : globalStats).slice(0, 6);
+  const maxCount = Math.max(1, ...activeStats.map((s) => s.count));
+  const allEnabled = POI_LEGEND_ITEMS.every((i) => enabledPoiCategories[i.id]);
+
   return (
     <div className="space-y-2">
       <section className="hud-card p-2.5" aria-label="Pengaturan Tampilan Peta">
@@ -118,7 +143,7 @@ export function SettingsContent({
               Pengaturan
             </h2>
             <p className="truncate text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
-              Ikon legenda peta, label, dan preferensi lokal
+              Legenda, gaya risiko, statistik, dan akun warga
             </p>
           </div>
           {onClose && (
@@ -139,12 +164,46 @@ export function SettingsContent({
 
         <div className="space-y-1.5">
           <div className="hud-tile p-2">
+            <p className="text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
+              Tampilan Kartu Risiko Bencana
+            </p>
+            <div
+              className="mt-1.5 grid grid-cols-2 gap-1 rounded-md p-0.5"
+              style={{ backgroundColor: 'var(--surface-primary)' }}
+            >
+              {(
+                [
+                  { id: 'standard', label: 'Standar (Badge)' },
+                  { id: 'circle', label: 'Lingkaran (%)' },
+                ] as const
+              ).map((opt) => {
+                const active = riskDisplayMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => onChangeRiskDisplayMode(opt.id)}
+                    aria-pressed={active}
+                    className="min-h-8 rounded-[4px] px-2 text-[11px] font-semibold transition-colors"
+                    style={{
+                      backgroundColor: active ? 'var(--brand-core)' : 'transparent',
+                      color: active ? 'var(--brand-ink)' : 'var(--ink-secondary)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="hud-tile p-2">
             <label
               htmlFor={`${idPrefix}-poi-toggle`}
               className="flex min-h-7 cursor-pointer items-center justify-between gap-2 text-xs font-semibold"
               style={{ color: 'var(--ink-primary)' }}
             >
-              <span>Ikon Tempat & Legenda (POI)</span>
+              <span>Ikon Tempat &amp; Legenda (POI)</span>
               <ToggleSwitch
                 id={`${idPrefix}-poi-toggle`}
                 checked={showPoiLabels}
@@ -152,7 +211,7 @@ export function SettingsContent({
               />
             </label>
             <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-              Tampilkan ikon masjid, sekolah, rumah sakit, pasar, dan halte di mode Terang, Gelap, maupun Satelit (zoom 14+).
+              Tampilkan ikon tempat di mode Terang, Gelap, dan Satelit (zoom 14+).
             </p>
           </div>
 
@@ -162,16 +221,13 @@ export function SettingsContent({
               className="flex min-h-7 cursor-pointer items-center justify-between gap-2 text-xs font-semibold"
               style={{ color: 'var(--ink-primary)' }}
             >
-              <span>Label Jalan & Wilayah (Satelit)</span>
+              <span>Label Jalan &amp; Wilayah (Satelit)</span>
               <ToggleSwitch
                 id={`${idPrefix}-sat-roads-toggle`}
                 checked={showSatelliteRoads}
                 onChange={onToggleSatelliteRoads}
               />
             </label>
-            <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-              Tampilkan garis panduan jalan halus, nama jalan, nama sungai, dan batas wilayah di atas citra satelit.
-            </p>
           </div>
 
           <div className="hud-tile p-2">
@@ -188,65 +244,178 @@ export function SettingsContent({
               />
             </label>
             <p className="mt-1 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-              Tampilkan pin laporan komunitas berbasis Git di atas peta.
+              Tampilkan pin laporan komunitas berbasis Git dan Supabase di atas peta.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="hud-card p-2.5" aria-label="Legenda Ikon Peta">
-        <h3 className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
-          Legenda Ikon Peta
-        </h3>
+      <section className="hud-card p-2.5" aria-label="Filter Legenda Ikon Peta">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
+            Filter Legenda Ikon Peta
+          </h3>
+          <button
+            type="button"
+            onClick={() => onSetAllPoiCategories(!allEnabled)}
+            className="text-[11px] font-semibold underline"
+            style={{ color: 'var(--brand-text)' }}
+          >
+            {allEnabled ? 'Kosongkan' : 'Pilih Semua'}
+          </button>
+        </div>
         <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-          Simbol OpenFreeMap / OpenStreetMap yang tampil otomatis di ketiga gaya peta saat Ikon Tempat aktif.
+          Pilih kategori ikon yang ingin ditampilkan di ketiga gaya peta.
         </p>
 
         <ul className="mt-2 grid grid-cols-1 gap-1">
-          {POI_LEGEND_ITEMS.map((item) => (
-            <li
-              key={item.id}
-              className="flex items-center gap-2 rounded-md px-2 py-1 text-[11px] font-medium"
-              style={{
-                backgroundColor: 'var(--surface-recessed)',
-                color: 'var(--ink-primary)',
-              }}
-            >
-              <span
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/15"
-                style={{ backgroundColor: item.bg }}
-              >
-                <LegendGlyph shape={item.shape} color={item.color} />
-              </span>
-              <span>{item.label}</span>
-            </li>
-          ))}
+          {POI_LEGEND_ITEMS.map((item) => {
+            const checked = enabledPoiCategories[item.id];
+            return (
+              <li key={item.id}>
+                <label
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-[11px] font-medium"
+                  style={{
+                    backgroundColor: 'var(--surface-recessed)',
+                    color: 'var(--ink-primary)',
+                    opacity: showPoiLabels && checked ? 1 : 0.65,
+                  }}
+                >
+                  <span className="flex items-center gap-2">
+                    <span
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/15"
+                      style={{ backgroundColor: item.bg }}
+                    >
+                      <LegendGlyph shape={item.shape} color={item.color} />
+                    </span>
+                    <span>{item.label}</span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!showPoiLabels}
+                    onChange={() => onTogglePoiCategory(item.id)}
+                    className="h-4 w-4 accent-[#17594A]"
+                  />
+                </label>
+              </li>
+            );
+          })}
         </ul>
+      </section>
+
+      <section className="hud-card p-2.5" aria-label="Statistik Wilayah Paling Sering Dicari">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="flex items-center gap-1.5 text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
+            <BarChartIcon className="h-3.5 w-3.5" />
+            <span>Wilayah Sering Dicari</span>
+          </h3>
+          <div
+            className="inline-flex rounded-[4px] p-0.5"
+            style={{ backgroundColor: 'var(--surface-recessed)' }}
+          >
+            {(
+              [
+                { id: 'local', label: 'Saya' },
+                { id: 'global', label: 'Publik' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setChartScope(opt.id)}
+                className="rounded-[3px] px-2 py-0.5 text-[10px] font-semibold"
+                style={{
+                  backgroundColor: chartScope === opt.id ? 'var(--brand-core)' : 'transparent',
+                  color: chartScope === opt.id ? 'var(--brand-ink)' : 'var(--ink-secondary)',
+                }}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {chartScope === 'global' && globalLoading ? (
+          <p className="mt-2 text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
+            Memuat statistik wilayah populer...
+          </p>
+        ) : activeStats.length === 0 ? (
+          <p className="mt-2 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
+            {chartScope === 'local'
+              ? 'Belum ada riwayat pencarian tersimpan (muncul setelah Anda mencari wilayah dan menerima cookie preferensi).'
+              : 'Belum ada data pencarian publik tercatat di Supabase.'}
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {activeStats.map((stat) => {
+              const pct = Math.max(8, Math.round((stat.count / maxCount) * 100));
+              return (
+                <li key={stat.areaKey} className="space-y-0.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <span className="truncate font-medium" style={{ color: 'var(--ink-primary)' }}>
+                      {stat.label}
+                    </span>
+                    <span className="font-mono-tabular font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+                      {stat.count}x
+                    </span>
+                  </div>
+                  <div
+                    className="h-2 w-full overflow-hidden rounded-full"
+                    style={{ backgroundColor: 'var(--surface-recessed)' }}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-200"
+                      style={{
+                        width: `${pct}%`,
+                        backgroundColor: 'var(--brand-core)',
+                      }}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="hud-card p-2.5" aria-label="Akun Warga OTP">
+        <h3 className="mb-1.5 text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
+          Akun Warga (Email OTP)
+        </h3>
+        <AuthOtpBox idPrefix={`${idPrefix}-otp`} compact />
       </section>
 
       <section className="hud-card p-2.5" aria-label="Proyek dan Preferensi Lokal">
         <h3 className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
-          Proyek & Data Lokal
+          Proyek &amp; Data Lokal
         </h3>
-        <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--ink-secondary)' }}>
-          Semua pengaturan tersimpan di browser Anda tanpa login atau akun.
-        </p>
-
         <div className="mt-2 flex flex-col gap-1.5">
+          {onReplayTutorial && (
+            <button
+              type="button"
+              onClick={onReplayTutorial}
+              className="hud-tile min-h-9 w-full px-3 text-left text-xs font-semibold transition-colors"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Putar Ulang Tutorial
+            </button>
+          )}
+
           <button
             type="button"
             onClick={onResetPreferences}
-            className="hud-tile min-h-10 w-full px-3 text-left text-xs font-semibold transition-colors"
+            className="hud-tile min-h-9 w-full px-3 text-left text-xs font-semibold transition-colors"
             style={{ color: 'var(--ink-primary)' }}
           >
-            Reset Preferensi & Bobot Skor
+            Reset Preferensi &amp; Bobot Skor
           </button>
 
           <a
             href={githubRepoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hud-tile flex min-h-10 w-full items-center justify-between px-3 text-xs font-semibold transition-colors"
+            className="hud-tile flex min-h-9 w-full items-center justify-between px-3 text-xs font-semibold transition-colors"
             style={{ color: 'var(--brand-text)' }}
           >
             <span>Repositori GitHub CekLahan</span>

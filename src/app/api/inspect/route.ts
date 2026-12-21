@@ -137,7 +137,7 @@ export async function GET(request: Request) {
   const roundedLat = roundCoordinate(lat, 4);
   const roundedLng = roundCoordinate(lng, 4);
 
-  const spatialKey = buildSpatialCacheKey('spatial_v4', roundedLat, roundedLng);
+  const spatialKey = buildSpatialCacheKey('spatial_v5', roundedLat, roundedLng);
   const weatherKey = buildSpatialCacheKey('weather', roundedLat, roundedLng);
 
   const [cachedSpatial, cachedWeather] = await Promise.all([

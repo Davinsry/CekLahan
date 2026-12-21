@@ -6,14 +6,19 @@ import { CloseIcon, SearchIcon } from './Icons';
 export interface GeocodeHit {
   id: string;
   label: string;
+  shortLabel?: string;
+  subtitle?: string;
+  categoryLabel?: string;
   lat: number;
   lng: number;
   type: string;
+  isArea?: boolean;
+  bbox?: [number, number, number, number] | null;
 }
 
 interface SearchBoxProps {
   inputId: string;
-  onSelectResult: (lat: number, lng: number, label: string) => void;
+  onSelectResult: (lat: number, lng: number, label: string, hit?: GeocodeHit) => void;
   placeholder?: string;
   seamless?: boolean;
 }
@@ -21,7 +26,7 @@ interface SearchBoxProps {
 export function SearchBox({
   inputId,
   onSelectResult,
-  placeholder = 'Cari kota, kecamatan, alamat...',
+  placeholder = 'Cari provinsi, kota, desa, alamat...',
   seamless = false,
 }: SearchBoxProps) {
   const [query, setQuery] = useState('');
@@ -67,7 +72,7 @@ export function SearchBox({
       } finally {
         setLoading(false);
       }
-    }, 350);
+    }, 320);
 
     return () => {
       clearTimeout(timer);
@@ -86,9 +91,10 @@ export function SearchBox({
   }, []);
 
   function pickResult(hit: GeocodeHit) {
-    setQuery(hit.label.split(',').slice(0, 2).join(', '));
+    const display = hit.shortLabel || hit.label.split(',')[0] || hit.label;
+    setQuery(display);
     setDropdownOpen(false);
-    onSelectResult(hit.lat, hit.lng, hit.label);
+    onSelectResult(hit.lat, hit.lng, hit.label, hit);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
@@ -114,7 +120,7 @@ export function SearchBox({
   return (
     <div ref={containerRef} className="relative w-full">
       <label htmlFor={inputId} className="sr-only">
-        Cari kota, kecamatan, atau alamat di Indonesia
+        Cari provinsi, kota, kecamatan, desa, atau alamat di Indonesia
       </label>
       <span
         className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2"
@@ -166,7 +172,7 @@ export function SearchBox({
         <div
           role="listbox"
           aria-label="Hasil pencarian lokasi"
-          className="absolute top-full right-0 left-0 z-50 mt-1.5 max-h-72 overflow-y-auto rounded-lg border p-1 ceklahan-scroll"
+          className="ceklahan-popover-enter absolute top-full right-0 left-0 z-50 mt-1.5 max-h-80 overflow-y-auto rounded-lg border p-1 ceklahan-scroll"
           style={{
             backgroundColor: 'var(--surface-primary)',
             borderColor: 'var(--border-subtle)',
@@ -175,7 +181,7 @@ export function SearchBox({
         >
           {loading && (
             <p className="px-3 py-2.5 text-xs" style={{ color: 'var(--ink-secondary)' }}>
-              Mencari lokasi di OpenStreetMap...
+              Mencari provinsi, kota, desa, dan alamat...
             </p>
           )}
           {!loading && errorMsg && (
@@ -185,7 +191,7 @@ export function SearchBox({
           )}
           {!loading && !errorMsg && results.length === 0 && query.trim().length >= 2 && (
             <p className="px-3 py-2.5 text-xs" style={{ color: 'var(--ink-secondary)' }}>
-              Lokasi tidak ditemukan. Coba kata kunci kecamatan atau kota, atau klik langsung pada peta.
+              Lokasi tidak ditemukan. Coba tambah nama kecamatan atau kabupaten, atau klik langsung pada peta.
             </p>
           )}
           {!loading &&
@@ -196,20 +202,37 @@ export function SearchBox({
                 role="option"
                 aria-selected={idx === highlightIndex}
                 onClick={() => pickResult(hit)}
-                className="flex min-h-10 w-full flex-col items-start rounded-md px-2.5 py-1.5 text-left transition-colors"
+                className="flex min-h-11 w-full flex-col items-start rounded-md px-2.5 py-1.5 text-left transition-colors"
                 style={{
                   backgroundColor:
                     idx === highlightIndex ? 'var(--brand-soft)' : 'transparent',
                   color: 'var(--ink-primary)',
                 }}
               >
-                <span className="line-clamp-2 text-xs font-medium">{hit.label}</span>
-                <span
-                  className="font-mono-tabular mt-0.5 text-[11px]"
-                  style={{ color: 'var(--ink-secondary)' }}
-                >
-                  {hit.lat.toFixed(4)}, {hit.lng.toFixed(4)}
-                </span>
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="truncate text-xs font-semibold">
+                    {hit.shortLabel || hit.label.split(',')[0]}
+                  </span>
+                  {hit.categoryLabel && (
+                    <span
+                      className="shrink-0 rounded-[4px] px-1.5 py-0.5 text-[10px] font-semibold"
+                      style={{
+                        backgroundColor: 'var(--surface-recessed)',
+                        color: 'var(--ink-secondary)',
+                      }}
+                    >
+                      {hit.categoryLabel}
+                    </span>
+                  )}
+                </div>
+                {hit.subtitle && (
+                  <span
+                    className="mt-0.5 line-clamp-1 text-[11px]"
+                    style={{ color: 'var(--ink-secondary)' }}
+                  >
+                    {hit.subtitle}
+                  </span>
+                )}
               </button>
             ))}
         </div>

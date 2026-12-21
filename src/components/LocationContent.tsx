@@ -6,10 +6,11 @@ import type {
   CompatibilityScoreResult,
   InspectResponse,
   RedFlagItem,
+  RiskDisplayMode,
   ScoreWeights,
 } from '@/lib/types';
 import type { IsochroneMode } from '@/lib/upstream/isochrone';
-import { CloseIcon, ShareLinkIcon } from './Icons';
+import { CheckIcon, PaperPlaneIcon, TrashIcon } from './Icons';
 import { SummaryTab } from './tabs/SummaryTab';
 import { EnvironmentTab } from './tabs/EnvironmentTab';
 import { TaxRegionTab } from './tabs/TaxRegionTab';
@@ -30,6 +31,10 @@ export interface LocationContentProps {
   onClearSelection: () => void;
   onRetry: () => void;
   onCopyShareLink: () => void;
+  linkCopied?: boolean;
+  riskDisplayMode?: RiskDisplayMode;
+  onNoteCreated?: (note: CommunityNoteItem) => void;
+  onNoteDeleted?: (noteId: string) => void;
   highlightedRedFlagId: string | null;
   onHighlightRedFlag: (item: RedFlagItem) => void;
   isochroneActive: boolean;
@@ -64,6 +69,10 @@ export function LocationContent({
   onClearSelection,
   onRetry,
   onCopyShareLink,
+  linkCopied = false,
+  riskDisplayMode = 'standard',
+  onNoteCreated,
+  onNoteDeleted,
   highlightedRedFlagId,
   onHighlightRedFlag,
   isochroneActive,
@@ -124,30 +133,41 @@ export function LocationContent({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={onCopyShareLink}
-            aria-label="Salin link lokasi ini"
-            title="Salin Link Lokasi"
-            className="flex h-11 w-11 items-center justify-center rounded-lg border"
+            aria-label={linkCopied ? 'Link lokasi berhasil disalin' : 'Salin link lokasi ini'}
+            title={linkCopied ? 'Link berhasil disalin' : 'Salin Link Lokasi'}
+            className="flex h-10 w-10 items-center justify-center rounded-md transition-all duration-200 active:scale-95"
             style={{
-              backgroundColor: 'var(--surface-elevated)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--ink-primary)',
+              backgroundColor: linkCopied ? '#86EFAC' : '#2563EB',
+              color: linkCopied ? '#064E3B' : '#FFFFFF',
             }}
           >
-            <ShareLinkIcon className="h-4 w-4" />
+            {linkCopied ? (
+              <span key="check" className="ceklahan-icon-pop flex items-center justify-center">
+                <CheckIcon className="h-4 w-4" />
+              </span>
+            ) : (
+              <span key="plane" className="ceklahan-icon-pop flex items-center justify-center">
+                <PaperPlaneIcon className="h-4 w-4" />
+              </span>
+            )}
           </button>
           <button
             type="button"
             onClick={onClearSelection}
-            aria-label="Tutup inspeksi titik ini"
+            aria-label="Hapus titik terpilih"
             title="Hapus titik terpilih"
-            className="flex h-11 w-11 items-center justify-center rounded-lg"
-            style={{ color: 'var(--ink-secondary)' }}
+            className="flex h-10 w-10 items-center justify-center rounded-md border transition-colors hover:opacity-90"
+            style={{
+              backgroundColor: 'var(--status-high-bg)',
+              borderColor: 'var(--status-high-ink)',
+              color: 'var(--status-high-ink)',
+            }}
           >
-            <CloseIcon className="h-4 w-4" />
+            <TrashIcon className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -236,6 +256,7 @@ export function LocationContent({
                 highlightedRedFlagId={highlightedRedFlagId}
                 onHighlightRedFlag={onHighlightRedFlag}
                 onNotify={onNotify}
+                riskDisplayMode={riskDisplayMode}
               />
             )}
             {activeTab === 'lingkungan' && (
@@ -258,6 +279,9 @@ export function LocationContent({
                 data={data}
                 githubRepoUrl={githubRepoUrl}
                 onFocusNote={onFocusNote}
+                onNoteCreated={onNoteCreated}
+                onNoteDeleted={onNoteDeleted}
+                onNotify={onNotify}
               />
             )}
           </>

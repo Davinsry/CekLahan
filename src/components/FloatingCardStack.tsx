@@ -7,20 +7,23 @@ import type {
   CompatibilityScoreResult,
   InspectResponse,
   NationalLayerConfig,
+  PoiCategoryId,
   RedFlagItem,
+  RiskDisplayMode,
   ScoreWeights,
+  SearchStatItem,
   WaybackRelease,
 } from '@/lib/types';
 import type { IsochroneMode } from '@/lib/upstream/isochrone';
 import {
   CekLahanMark,
-  CloseIcon,
   DoubleChevronLeftIcon,
   GitHubIcon,
   InspectPinIcon,
   LayersIcon,
   SettingsIcon,
   StarIcon,
+  TrashIcon,
 } from './Icons';
 import { LayerControlsContent } from './LayerControlsContent';
 import { SettingsContent } from './SettingsContent';
@@ -59,7 +62,16 @@ interface FloatingCardStackProps {
   onTogglePoiLabels: () => void;
   showSatelliteRoads: boolean;
   onToggleSatelliteRoads: () => void;
+  riskDisplayMode: RiskDisplayMode;
+  onChangeRiskDisplayMode: (mode: RiskDisplayMode) => void;
+  enabledPoiCategories: Record<PoiCategoryId, boolean>;
+  onTogglePoiCategory: (id: PoiCategoryId) => void;
+  onSetAllPoiCategories: (enabled: boolean) => void;
+  localSearchStats: SearchStatItem[];
   onResetPreferences: () => void;
+  onReplayTutorial: () => void;
+  onNoteCreated?: (note: CommunityNoteItem) => void;
+  onNoteDeleted?: (noteId: string) => void;
   selectedCoords: { lat: number; lng: number } | null;
   inspectLoading: boolean;
   inspectError: string | null;
@@ -168,7 +180,16 @@ export function FloatingCardStack({
   onTogglePoiLabels,
   showSatelliteRoads,
   onToggleSatelliteRoads,
+  riskDisplayMode,
+  onChangeRiskDisplayMode,
+  enabledPoiCategories,
+  onTogglePoiCategory,
+  onSetAllPoiCategories,
+  localSearchStats,
   onResetPreferences,
+  onReplayTutorial,
+  onNoteCreated,
+  onNoteDeleted,
   selectedCoords,
   inspectLoading,
   inspectError,
@@ -377,7 +398,7 @@ export function FloatingCardStack({
         <aside
           id="desktop-floating-cards"
           aria-label="Kartu Dashboard CekLahan"
-          className="pointer-events-none absolute top-0 bottom-0 left-[72px] z-20 hidden w-[308px] flex-col md:flex lg:w-[336px] xl:w-[376px]"
+          className="ceklahan-card-enter pointer-events-none absolute top-0 bottom-0 left-[72px] z-20 hidden w-[308px] flex-col md:flex lg:w-[336px] xl:w-[376px]"
         >
           <div className="pointer-events-auto flex max-h-full flex-col gap-2 overflow-y-auto p-2 ceklahan-scroll">
             {activeView === 'settings' ? (
@@ -389,7 +410,14 @@ export function FloatingCardStack({
                 onToggleSatelliteRoads={onToggleSatelliteRoads}
                 showCommunityPins={showCommunityPins}
                 onToggleCommunityPins={onToggleCommunityPins}
+                riskDisplayMode={riskDisplayMode}
+                onChangeRiskDisplayMode={onChangeRiskDisplayMode}
+                enabledPoiCategories={enabledPoiCategories}
+                onTogglePoiCategory={onTogglePoiCategory}
+                onSetAllPoiCategories={onSetAllPoiCategories}
+                localSearchStats={localSearchStats}
                 onResetPreferences={onResetPreferences}
+                onReplayTutorial={onReplayTutorial}
                 githubRepoUrl={githubRepoUrl}
                 githubStars={githubStars}
                 onClose={() => onSetOpen(false)}
@@ -491,10 +519,14 @@ export function FloatingCardStack({
                         onClick={onClearSelection}
                         aria-label="Hapus titik terpilih"
                         title="Hapus titik"
-                        className="hud-tile flex h-8 w-8 items-center justify-center"
-                        style={{ color: 'var(--ink-secondary)' }}
+                        className="flex h-8 w-8 items-center justify-center rounded-md border transition-colors hover:opacity-90"
+                        style={{
+                          backgroundColor: 'var(--status-high-bg)',
+                          borderColor: 'var(--status-high-ink)',
+                          color: 'var(--status-high-ink)',
+                        }}
                       >
-                        <CloseIcon className="h-3.5 w-3.5" />
+                        <TrashIcon className="h-3.5 w-3.5" />
                       </button>
                       <button
                         type="button"
@@ -612,6 +644,7 @@ export function FloatingCardStack({
                         onHighlightRedFlag={onHighlightRedFlag}
                         onNotify={onNotify}
                         modularCards
+                        riskDisplayMode={riskDisplayMode}
                       />
                     )}
                     {activeTab === 'lingkungan' && (
@@ -639,6 +672,9 @@ export function FloatingCardStack({
                         data={inspectData}
                         githubRepoUrl={githubRepoUrl}
                         onFocusNote={onFocusNote}
+                        onNoteCreated={onNoteCreated}
+                        onNoteDeleted={onNoteDeleted}
+                        onNotify={onNotify}
                         modularCards
                       />
                     )}

@@ -1,10 +1,20 @@
 'use client';
 
-import React from 'react';
-import type { InspectResponse } from '@/lib/types';
+import React, { useState } from 'react';
+import type { FacilityCategory, InspectResponse } from '@/lib/types';
 import type { IsochroneMode } from '@/lib/upstream/isochrone';
 import { formatDistance } from '@/lib/geo';
-import { RouteIsochroneIcon } from '../Icons';
+import { RouteIsochroneIcon, TrainIcon } from '../Icons';
+
+const FACILITY_FILTERS: Array<{ id: 'all' | FacilityCategory; label: string }> = [
+  { id: 'all', label: 'Semua' },
+  { id: 'kereta', label: 'Kereta/Rel' },
+  { id: 'transportasi', label: 'Bus/Terminal' },
+  { id: 'kesehatan', label: 'Kesehatan' },
+  { id: 'pendidikan', label: 'Sekolah' },
+  { id: 'belanja', label: 'Pasar' },
+  { id: 'ibadah', label: 'Ibadah' },
+];
 
 interface EnvironmentTabProps {
   data: InspectResponse;
@@ -30,6 +40,12 @@ export function EnvironmentTab({
   modularCards = false,
 }: EnvironmentTabProps) {
   const { environment, osm } = data;
+  const [facilityFilter, setFacilityFilter] = useState<'all' | FacilityCategory>('all');
+  const railStations = osm.facilities.filter((f) => f.category === 'kereta');
+  const filteredFacilities =
+    facilityFilter === 'all'
+      ? osm.facilities
+      : osm.facilities.filter((f) => f.category === facilityFilter);
 
   const cardClass = modularCards
     ? 'hud-card p-2.5'
@@ -277,24 +293,75 @@ export function EnvironmentTab({
       >
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-xs font-bold" style={{ color: 'var(--ink-primary)' }}>
-            Fasilitas Publik (1 km)
+            Fasilitas &amp; Transportasi (1 km)
           </h3>
           <span className="text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
             OSM
           </span>
         </div>
 
+        {railStations.length > 0 && (
+          <button
+            type="button"
+            onClick={() => onFocusPoint(railStations[0].lat, railStations[0].lng)}
+            className="mb-2 flex w-full items-center justify-between gap-2 rounded-md border px-2.5 py-2 text-left"
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              borderColor: 'var(--brand-core)',
+              color: 'var(--brand-soft-ink)',
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <TrainIcon className="h-4 w-4 shrink-0" />
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold">{railStations[0].name}</p>
+                <p className="text-[10px]">
+                  Stasiun kereta terdekat ({railStations[0].label}). Jadwal real-time KAI/KCI belum terbuka via API publik.
+                </p>
+              </div>
+            </div>
+            <span className="font-mono-tabular shrink-0 text-xs font-bold">
+              {formatDistance(railStations[0].distanceMeters)}
+            </span>
+          </button>
+        )}
+
+        <div className="mb-2 flex flex-wrap gap-1">
+          {FACILITY_FILTERS.map((opt) => {
+            const active = facilityFilter === opt.id;
+            const count =
+              opt.id === 'all'
+                ? osm.facilities.length
+                : osm.facilities.filter((f) => f.category === opt.id).length;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setFacilityFilter(opt.id)}
+                className="min-h-7 rounded-[4px] border px-2 text-[10px] font-semibold transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--brand-core)' : 'var(--surface-recessed)',
+                  color: active ? 'var(--brand-ink)' : 'var(--ink-secondary)',
+                  borderColor: active ? 'var(--brand-core)' : 'var(--border-subtle)',
+                }}
+              >
+                {opt.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+
         {osm.status !== 'ok' ? (
           <p className="hud-tile p-2 text-xs" style={{ color: 'var(--ink-secondary)' }}>
             Daftar fasilitas umum sementara tidak tersedia (server OSM sedang sibuk).
           </p>
-        ) : osm.facilities.length === 0 ? (
+        ) : filteredFacilities.length === 0 ? (
           <p className="hud-tile p-2 text-xs" style={{ color: 'var(--ink-secondary)' }}>
-            Belum ada fasilitas publik tercatat di OpenStreetMap dalam radius 1 km.
+            Belum ada fasilitas untuk filter ini di OpenStreetMap dalam radius 1 km.
           </p>
         ) : (
           <ul className="space-y-1.5">
-            {osm.facilities.map((fac) => (
+            {filteredFacilities.map((fac) => (
               <li key={fac.id}>
                 <button
                   type="button"

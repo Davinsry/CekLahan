@@ -1,10 +1,16 @@
 'use client';
 
-import React, { useEffect } from 'react';
-import type { NationalLayerConfig, WaybackRelease } from '@/lib/types';
+import React, { useEffect, useState } from 'react';
+import type {
+  NationalLayerConfig,
+  PoiCategoryId,
+  RiskDisplayMode,
+  SearchStatItem,
+  WaybackRelease,
+} from '@/lib/types';
 import { CloseIcon } from './Icons';
 import { LayerControlsContent } from './LayerControlsContent';
-import { ToggleSwitch } from './ToggleSwitch';
+import { SettingsContent } from './SettingsContent';
 import type { SatelliteSourceId } from './MapCanvas';
 
 export type BasemapId = 'osm' | 'satellite' | 'dark';
@@ -18,6 +24,7 @@ export interface ActiveLayerState {
 
 interface LayerControlDrawerProps {
   open: boolean;
+  initialTab?: 'layers' | 'settings';
   onClose: () => void;
   basemap: BasemapId;
   onChangeBasemap: (id: BasemapId) => void;
@@ -38,11 +45,20 @@ interface LayerControlDrawerProps {
   onTogglePoiLabels: () => void;
   showSatelliteRoads: boolean;
   onToggleSatelliteRoads: () => void;
+  riskDisplayMode: RiskDisplayMode;
+  onChangeRiskDisplayMode: (mode: RiskDisplayMode) => void;
+  enabledPoiCategories: Record<PoiCategoryId, boolean>;
+  onTogglePoiCategory: (id: PoiCategoryId) => void;
+  onSetAllPoiCategories: (enabled: boolean) => void;
+  localSearchStats: SearchStatItem[];
+  onResetPreferences: () => void;
+  onReplayTutorial: () => void;
   githubRepoUrl: string;
 }
 
 export function LayerControlDrawer({
   open,
+  initialTab = 'layers',
   onClose,
   basemap,
   onChangeBasemap,
@@ -63,8 +79,22 @@ export function LayerControlDrawer({
   onTogglePoiLabels,
   showSatelliteRoads,
   onToggleSatelliteRoads,
+  riskDisplayMode,
+  onChangeRiskDisplayMode,
+  enabledPoiCategories,
+  onTogglePoiCategory,
+  onSetAllPoiCategories,
+  localSearchStats,
+  onResetPreferences,
+  onReplayTutorial,
   githubRepoUrl,
 }: LayerControlDrawerProps) {
+  const [drawerTab, setDrawerTab] = useState<'layers' | 'settings'>(initialTab);
+
+  useEffect(() => {
+    setDrawerTab(initialTab);
+  }, [initialTab, open]);
+
   useEffect(() => {
     if (!open) return;
     function onKeyDown(e: KeyboardEvent) {
@@ -79,8 +109,8 @@ export function LayerControlDrawer({
   return (
     <aside
       id="layer-control-drawer"
-      aria-label="Pengaturan Layer Peta"
-      className="fixed top-[124px] left-3 z-30 flex max-h-[calc(100dvh-140px)] w-[calc(100vw-24px)] max-w-[360px] flex-col rounded-lg border md:hidden"
+      aria-label="Pengaturan Layer dan Setelan"
+      className="ceklahan-drawer-enter fixed top-[124px] left-3 z-30 flex max-h-[calc(100dvh-140px)] w-[calc(100vw-24px)] max-w-[380px] flex-col rounded-lg border md:hidden"
       style={{
         backgroundColor: 'var(--surface-primary)',
         borderColor: 'var(--border-subtle)',
@@ -88,95 +118,91 @@ export function LayerControlDrawer({
       }}
     >
       <div
-        className="flex items-center justify-between border-b px-4 py-3"
+        className="flex items-center justify-between gap-2 border-b px-3 py-2.5"
         style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div>
-          <h2 className="text-sm font-bold" style={{ color: 'var(--ink-primary)' }}>
-            Kontrol Layer & Peta Dasar
-          </h2>
-          <p className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
-            Pilih peta dasar, riwayat satelit, dan overlay resmi.
-          </p>
+        <div
+          className="grid flex-1 grid-cols-2 gap-1 rounded-md p-0.5"
+          style={{ backgroundColor: 'var(--surface-recessed)' }}
+        >
+          {(
+            [
+              { id: 'layers', label: 'Layer & Peta' },
+              { id: 'settings', label: 'Setelan' },
+            ] as const
+          ).map((tab) => {
+            const active = drawerTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setDrawerTab(tab.id)}
+                className="min-h-9 rounded-[4px] text-xs font-semibold transition-colors"
+                style={{
+                  backgroundColor: active ? 'var(--surface-elevated)' : 'transparent',
+                  color: active ? 'var(--brand-text)' : 'var(--ink-secondary)',
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Tutup panel layer"
-          className="flex h-11 w-11 items-center justify-center rounded-lg"
+          aria-label="Tutup panel"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
           style={{ color: 'var(--ink-secondary)' }}
         >
           <CloseIcon className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto p-2.5 ceklahan-scroll">
-        <LayerControlsContent
-          idPrefix="mobile-layer"
-          basemap={basemap}
-          onChangeBasemap={onChangeBasemap}
-          showBasemapSelector
-          satelliteSource={satelliteSource}
-          onChangeSatelliteSource={onChangeSatelliteSource}
-          currentZoom={currentZoom}
-          waybackLoading={waybackLoading}
-          waybackReleases={waybackReleases}
-          waybackIndex={waybackIndex}
-          onSelectWaybackIndex={onSelectWaybackIndex}
-          layers={layers}
-          layerStates={layerStates}
-          onToggleLayer={onToggleLayer}
-          onChangeOpacity={onChangeOpacity}
-          showCommunityPins={showCommunityPins}
-          onToggleCommunityPins={onToggleCommunityPins}
-        />
-
-        <section
-          aria-label="Pengaturan Peta"
-          className="space-y-2 border-t pt-3"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
-          <h3 className="text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-            Pengaturan & Legenda
-          </h3>
-          <div className="hud-tile p-3">
-            <label
-              htmlFor="mobile-poi-toggle"
-              className="flex min-h-8 cursor-pointer items-center justify-between gap-3 text-xs font-semibold"
-              style={{ color: 'var(--ink-primary)' }}
-            >
-              <span>Ikon Tempat & Legenda (POI)</span>
-              <ToggleSwitch
-                id="mobile-poi-toggle"
-                checked={showPoiLabels}
-                onChange={onTogglePoiLabels}
-              />
-            </label>
-          </div>
-          <div className="hud-tile p-3">
-            <label
-              htmlFor="mobile-sat-roads-toggle"
-              className="flex min-h-8 cursor-pointer items-center justify-between gap-3 text-xs font-semibold"
-              style={{ color: 'var(--ink-primary)' }}
-            >
-              <span>Label Jalan & Wilayah (Satelit)</span>
-              <ToggleSwitch
-                id="mobile-sat-roads-toggle"
-                checked={showSatelliteRoads}
-                onChange={onToggleSatelliteRoads}
-              />
-            </label>
-          </div>
-          <a
-            href={githubRepoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hud-tile flex min-h-11 items-center justify-center text-xs font-semibold"
-            style={{ color: 'var(--brand-text)' }}
-          >
-            Buka GitHub CekLahan
-          </a>
-        </section>
+      <div className="flex-1 overflow-y-auto p-2.5 ceklahan-scroll">
+        {drawerTab === 'layers' ? (
+          <LayerControlsContent
+            idPrefix="mobile-layer"
+            basemap={basemap}
+            onChangeBasemap={onChangeBasemap}
+            showBasemapSelector
+            satelliteSource={satelliteSource}
+            onChangeSatelliteSource={onChangeSatelliteSource}
+            currentZoom={currentZoom}
+            waybackLoading={waybackLoading}
+            waybackReleases={waybackReleases}
+            waybackIndex={waybackIndex}
+            onSelectWaybackIndex={onSelectWaybackIndex}
+            layers={layers}
+            layerStates={layerStates}
+            onToggleLayer={onToggleLayer}
+            onChangeOpacity={onChangeOpacity}
+            showCommunityPins={showCommunityPins}
+            onToggleCommunityPins={onToggleCommunityPins}
+          />
+        ) : (
+          <SettingsContent
+            idPrefix="mobile-settings"
+            showPoiLabels={showPoiLabels}
+            onTogglePoiLabels={onTogglePoiLabels}
+            showSatelliteRoads={showSatelliteRoads}
+            onToggleSatelliteRoads={onToggleSatelliteRoads}
+            showCommunityPins={showCommunityPins}
+            onToggleCommunityPins={onToggleCommunityPins}
+            riskDisplayMode={riskDisplayMode}
+            onChangeRiskDisplayMode={onChangeRiskDisplayMode}
+            enabledPoiCategories={enabledPoiCategories}
+            onTogglePoiCategory={onTogglePoiCategory}
+            onSetAllPoiCategories={onSetAllPoiCategories}
+            localSearchStats={localSearchStats}
+            onResetPreferences={onResetPreferences}
+            onReplayTutorial={() => {
+              onClose();
+              onReplayTutorial();
+            }}
+            githubRepoUrl={githubRepoUrl}
+          />
+        )}
       </div>
     </aside>
   );

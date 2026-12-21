@@ -122,20 +122,28 @@ function computeAccessibilitySubScore(data: InspectResponse): SubScoreResult {
     };
   }
 
-  const categories = new Set(data.osm.facilities.map((f) => f.category));
+  const normalizedCategories = new Set(
+    data.osm.facilities.map((f) => (f.category === 'kereta' ? 'transportasi' : f.category))
+  );
   const closeCount = data.osm.facilities.filter((f) => f.distanceMeters <= 1000).length;
+  const hasNearRail = data.osm.facilities.some(
+    (f) => f.category === 'kereta' && f.distanceMeters <= 1000
+  );
+  const railBonus = hasNearRail ? 8 : 0;
 
-  // 5 kategori utama: kesehatan, pendidikan, belanja, transportasi, ibadah
-  const categoryScore = (categories.size / 5) * 70;
+  // 5 kategori utama: kesehatan, pendidikan, belanja, transportasi (bus/kereta), ibadah
+  const categoryScore = (normalizedCategories.size / 5) * 70;
   const proximityBonus = Math.min(30, closeCount * 6);
-  const total = Math.round(Math.max(15, Math.min(100, categoryScore + proximityBonus)));
+  const total = Math.round(Math.max(15, Math.min(100, categoryScore + proximityBonus + railBonus)));
 
   return {
     key: 'aksesibilitas',
-    label: 'Aksesibilitas Fasilitas',
+    label: 'Aksesibilitas Fasilitas & Transit',
     score: total,
     available: true,
-    reason: `${categories.size} dari 5 kategori fasilitas publik terdeteksi dalam radius survei.`,
+    reason: hasNearRail
+      ? `${normalizedCategories.size} dari 5 kategori fasilitas terdeteksi, termasuk stasiun kereta dalam 1 km.`
+      : `${normalizedCategories.size} dari 5 kategori fasilitas publik terdeteksi dalam radius survei.`,
   };
 }
 

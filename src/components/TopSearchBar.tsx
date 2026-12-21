@@ -1,14 +1,15 @@
 'use client';
 
 import React from 'react';
-import { CekLahanMark, LayersIcon, MoonIcon, SunIcon } from './Icons';
-import { SearchBox } from './SearchBox';
+import { CekLahanMark, LayersIcon, MoonIcon, SettingsIcon, SunIcon } from './Icons';
+import { SearchBox, type GeocodeHit } from './SearchBox';
 
 interface TopSearchBarProps {
   activeLayerCount: number;
   layerDrawerOpen: boolean;
   onToggleLayerDrawer: () => void;
-  onSelectSearchResult: (lat: number, lng: number, label: string) => void;
+  onOpenMobileSettings: () => void;
+  onSelectSearchResult: (lat: number, lng: number, label: string, hit?: GeocodeHit) => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
 }
@@ -18,6 +19,7 @@ export function TopSearchBar({
   activeLayerCount,
   layerDrawerOpen,
   onToggleLayerDrawer,
+  onOpenMobileSettings,
   onSelectSearchResult,
   theme,
   onToggleTheme,
@@ -79,6 +81,23 @@ export function TopSearchBar({
               {activeLayerCount}
             </span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenMobileSettings}
+          aria-label="Buka pengaturan dan legenda"
+          title="Setelan"
+          className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors"
+          style={{
+            backgroundColor: 'var(--surface-primary)',
+            color: 'var(--ink-primary)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: 'var(--shadow-float)',
+          }}
+        >
+          <SettingsIcon className="h-4 w-4" />
+          <span>Setelan</span>
         </button>
 
         <button

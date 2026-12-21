@@ -5,9 +5,14 @@ import maplibregl from 'maplibre-gl';
 import type {
   CommunityNoteItem,
   NationalLayerConfig,
+  PoiCategoryId,
   RedFlagItem,
   WaybackRelease,
 } from '@/lib/types';
+import {
+  areAllPoiCategoriesEnabled,
+  getAllowedPoiClasses,
+} from '@/lib/poi-filters';
 import { INDONESIA_CENTER, isValidIndonesiaCoordinate } from '@/lib/geo';
 import type { ActiveLayerState, BasemapId } from './LayerControlDrawer';
 
@@ -45,7 +50,13 @@ interface MapCanvasProps {
     errorMessage?: string
   ) => void;
   selectedCoords: { lat: number; lng: number } | null;
-  flyTarget: { lat: number; lng: number; zoom?: number; seq: number } | null;
+  flyTarget: {
+    lat: number;
+    lng: number;
+    zoom?: number;
+    bbox?: [number, number, number, number] | null;
+    seq: number;
+  } | null;
   onMapClick: (lat: number, lng: number) => void;
   highlightedRedFlag: RedFlagItem | null;
   isochroneGeoJson: IsochroneGeoJson | null;
@@ -53,6 +64,7 @@ interface MapCanvasProps {
   showCommunityPins: boolean;
   showPoiLabels: boolean;
   showSatelliteRoads: boolean;
+  enabledPoiCategories?: Record<PoiCategoryId, boolean>;
   onSelectCommunityNote: (note: CommunityNoteItem) => void;
 }
 
@@ -136,18 +148,68 @@ function applyOverlayVisibility(
   map: maplibregl.Map,
   basemap: BasemapId,
   showPoiLabels: boolean,
-  showSatelliteRoads: boolean
+  showSatelliteRoads: boolean,
+  enabledPoiCategories?: Record<PoiCategoryId, boolean>,
+  originalFilters?: Map<string, maplibregl.FilterSpecification | null>
 ): void {
   const layers = map.getStyle()?.layers;
   if (!layers) return;
 
+  const filterAllOn = !enabledPoiCategories || areAllPoiCategoriesEnabled(enabledPoiCategories);
+  const allowedClasses = enabledPoiCategories ? getAllowedPoiClasses(enabledPoiCategories) : [];
+
   for (const layer of layers) {
     if (POI_STYLE_LAYER_IDS.has(layer.id)) {
-      map.setLayoutProperty(
-        layer.id,
-        'visibility',
-        showPoiLabels ? 'visible' : 'none'
-      );
+      if (!showPoiLabels) {
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+        continue;
+      }
+
+      if (layer.id === 'waterway_line_label' || layer.id.startsWith('water_name_')) {
+        const showWater = enabledPoiCategories ? enabledPoiCategories.sungai : true;
+        map.setLayoutProperty(layer.id, 'visibility', showWater ? 'visible' : 'none');
+        continue;
+      }
+
+      if (layer.id === 'poi_transit') {
+        const showTransit = enabledPoiCategories ? enabledPoiCategories.transport : true;
+        map.setLayoutProperty(layer.id, 'visibility', showTransit ? 'visible' : 'none');
+        continue;
+      }
+
+      if (layer.id === 'poi_r20' || layer.id === 'poi_r7' || layer.id === 'poi_r1') {
+        if (originalFilters && !originalFilters.has(layer.id)) {
+          originalFilters.set(
+            layer.id,
+            (map.getFilter(layer.id) as maplibregl.FilterSpecification | undefined) ?? null
+          );
+        }
+        if (filterAllOn) {
+          map.setLayoutProperty(layer.id, 'visibility', 'visible');
+          if (originalFilters?.has(layer.id)) {
+            map.setFilter(layer.id, originalFilters.get(layer.id) ?? null);
+          }
+        } else if (allowedClasses.length === 0) {
+          map.setLayoutProperty(layer.id, 'visibility', 'none');
+        } else {
+          map.setLayoutProperty(layer.id, 'visibility', 'visible');
+          const baseFilter = originalFilters?.get(layer.id);
+          const classFilter: maplibregl.ExpressionSpecification = [
+            'match',
+            ['get', 'class'],
+            allowedClasses,
+            true,
+            false,
+          ];
+          const combined = (
+            baseFilter ? ['all', baseFilter, classFilter] : classFilter
+          ) as maplibregl.FilterSpecification;
+          map.setFilter(layer.id, combined);
+        }
+        continue;
+      }
+
+      map.setLayoutProperty(layer.id, 'visibility', 'visible');
       continue;
     }
 
@@ -342,10 +404,12 @@ export function MapCanvas({
   showCommunityPins,
   showPoiLabels,
   showSatelliteRoads,
+  enabledPoiCategories,
   onSelectCommunityNote,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
+  const originalFiltersRef = useRef<Map<string, maplibregl.FilterSpecification | null>>(new Map());
   const currentStyleKeyRef = useRef<string>('bootstrap');
   const styleLoadedRef = useRef<boolean>(false);
   const [styleVersion, setStyleVersion] = useState(0);
@@ -405,6 +469,7 @@ export function MapCanvas({
     map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'bottom-right');
 
     map.on('style.load', () => {
+      originalFiltersRef.current.clear();
       styleLoadedRef.current = true;
       setStyleVersion((v) => v + 1);
       onZoomChangeRef.current?.(Math.round(map.getZoom() * 10) / 10);
@@ -593,8 +658,15 @@ export function MapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !styleLoadedRef.current || styleVersion === 0) return;
-    applyOverlayVisibility(map, basemap, showPoiLabels, showSatelliteRoads);
-  }, [basemap, showPoiLabels, showSatelliteRoads, styleVersion]);
+    applyOverlayVisibility(
+      map,
+      basemap,
+      showPoiLabels,
+      showSatelliteRoads,
+      enabledPoiCategories,
+      originalFiltersRef.current
+    );
+  }, [basemap, showPoiLabels, showSatelliteRoads, enabledPoiCategories, styleVersion]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -724,6 +796,17 @@ export function MapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !flyTarget) return;
+    if (flyTarget.bbox && flyTarget.bbox.length === 4) {
+      const [west, south, east, north] = flyTarget.bbox;
+      map.fitBounds(
+        [
+          [west, south],
+          [east, north],
+        ],
+        { padding: 52, duration: 750, maxZoom: 16 }
+      );
+      return;
+    }
     map.flyTo({
       center: [flyTarget.lng, flyTarget.lat],
       zoom: flyTarget.zoom ?? Math.max(map.getZoom(), 14.5),

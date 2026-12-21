@@ -222,11 +222,27 @@ function classifyFacility(
   }
   if (
     tags.railway === 'station' ||
+    tags.railway === 'halt' ||
+    tags.station === 'subway' ||
+    tags.station === 'light_rail' ||
+    tags.station === 'train'
+  ) {
+    const railLabel =
+      tags.station === 'subway'
+        ? 'Stasiun MRT / Bawah Tanah'
+        : tags.station === 'light_rail'
+          ? 'Stasiun LRT'
+          : tags.railway === 'halt'
+            ? 'Halte Kereta / KRL'
+            : 'Stasiun Kereta / KRL';
+    return { category: 'kereta', label: railLabel };
+  }
+  if (
     tags.amenity === 'bus_station' ||
     tags.public_transport === 'station' ||
     tags.highway === 'bus_stop'
   ) {
-    return { category: 'transportasi', label: 'Stasiun / Terminal / Halte' };
+    return { category: 'transportasi', label: 'Terminal / Halte Bus' };
   }
   if (tags.amenity === 'place_of_worship') {
     return { category: 'ibadah', label: 'Tempat Ibadah' };
@@ -305,7 +321,8 @@ export async function fetchOsmSurroundings(
   nwr(${bbox})["power"="line"];
   nwr(${bbox})["landuse"~"^(landfill|industrial|cemetery)$"];
   nwr(${bbox})["amenity"~"^(waste_disposal|grave_yard|hospital|clinic|school|university|marketplace|bus_station|place_of_worship)$"];
-  nwr(${bbox})["railway"~"^(rail|station)$"];
+  nwr(${bbox})["railway"~"^(rail|station|halt)$"];
+  nwr(${bbox})["station"~"^(subway|light_rail|train)$"];
   way(${bbox})["highway"="motorway"];
   way(${bbox})["waterway"="river"];
   nwr(${bbox})["shop"~"^(supermarket|convenience)$"];

@@ -29,9 +29,9 @@
       "category": "bencana",
       "type": "arcgis",
       "service_kind": "ImageServer",
-      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_gempabumi/ImageServer",
-      "layer_name": "layer_bahaya_gempabumi",
-      "raster_function": "layer_bahaya_gempabumi",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/INDEKS_BAHAYA_GEMPABUMI/ImageServer",
+      "layer_name": "INDEKS_BAHAYA_GEMPABUMI",
+      "raster_function": null,
       "attribution": "InaRISK BNPB",
       "portal_url": "https://inarisk.bnpb.go.id/",
       "default_opacity": 0.55,
@@ -79,6 +79,86 @@
       "description": "Indeks bahaya tsunami wilayah pesisir Indonesia dari BNPB.",
       "legend": [
         { "label": "Rendah", "color": "#1E88E5" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-banjir-bandang",
+      "name": "Bahaya Banjir Bandang (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir_bandang/ImageServer",
+      "layer_name": "layer_bahaya_banjir_bandang",
+      "raster_function": null,
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.55,
+      "inspect_key": "banjir_bandang",
+      "description": "Indeks potensi banjir bandang di sekitar alur sungai dan lereng curam dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-kekeringan",
+      "name": "Bahaya Kekeringan (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_kekeringan/ImageServer",
+      "layer_name": "layer_bahaya_kekeringan",
+      "raster_function": null,
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.5,
+      "inspect_key": "kekeringan",
+      "description": "Indeks bahaya kekeringan meteorologis dan hidrologis dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-karhutla",
+      "name": "Bahaya Karhutla (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_kebakaran_hutan_dan_lahan/ImageServer",
+      "layer_name": "layer_bahaya_kebakaran_hutan_dan_lahan",
+      "raster_function": null,
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.5,
+      "inspect_key": "karhutla",
+      "description": "Indeks bahaya kebakaran hutan dan lahan dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
+        { "label": "Sedang", "color": "#F9A825" },
+        { "label": "Tinggi", "color": "#C62828" }
+      ]
+    },
+    {
+      "id": "inarisk-gunungapi",
+      "name": "Bahaya Letusan Gunungapi (InaRISK)",
+      "category": "bencana",
+      "type": "arcgis",
+      "service_kind": "ImageServer",
+      "url": "https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_letusan_gunungapi/ImageServer",
+      "layer_name": "layer_bahaya_letusan_gunungapi",
+      "raster_function": null,
+      "attribution": "InaRISK BNPB",
+      "portal_url": "https://inarisk.bnpb.go.id/",
+      "default_opacity": 0.55,
+      "inspect_key": "gunungapi",
+      "description": "Indeks kawasan rawan bencana letusan gunungapi nasional dari BNPB.",
+      "legend": [
+        { "label": "Rendah", "color": "#2E7D32" },
         { "label": "Sedang", "color": "#F9A825" },
         { "label": "Tinggi", "color": "#C62828" }
       ]
