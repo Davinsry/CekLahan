@@ -7,6 +7,7 @@ import { SearchBox, type GeocodeHit } from './SearchBox';
 interface TopSearchBarProps {
   activeLayerCount: number;
   layerDrawerOpen: boolean;
+  mobileDrawerTab?: 'layers' | 'settings';
   onToggleLayerDrawer: () => void;
   onOpenMobileSettings: () => void;
   onSelectSearchResult: (lat: number, lng: number, label: string, hit?: GeocodeHit) => void;
@@ -18,6 +19,7 @@ interface TopSearchBarProps {
 export function TopSearchBar({
   activeLayerCount,
   layerDrawerOpen,
+  mobileDrawerTab = 'layers',
   onToggleLayerDrawer,
   onOpenMobileSettings,
   onSelectSearchResult,
@@ -58,24 +60,39 @@ export function TopSearchBar({
         <button
           type="button"
           onClick={onToggleLayerDrawer}
-          aria-expanded={layerDrawerOpen}
+          aria-expanded={layerDrawerOpen && mobileDrawerTab === 'layers'}
           aria-controls="layer-control-drawer"
           className="flex min-h-11 items-center gap-2 rounded-lg border px-3 text-xs font-semibold transition-colors"
           style={{
-            backgroundColor: layerDrawerOpen ? 'var(--brand-core)' : 'var(--surface-primary)',
-            color: layerDrawerOpen ? 'var(--brand-ink)' : 'var(--ink-primary)',
-            borderColor: layerDrawerOpen ? 'var(--brand-core)' : 'var(--border-subtle)',
+            backgroundColor:
+              layerDrawerOpen && mobileDrawerTab === 'layers'
+                ? 'var(--brand-core)'
+                : 'var(--surface-primary)',
+            color:
+              layerDrawerOpen && mobileDrawerTab === 'layers'
+                ? 'var(--brand-ink)'
+                : 'var(--ink-primary)',
+            borderColor:
+              layerDrawerOpen && mobileDrawerTab === 'layers'
+                ? 'var(--brand-core)'
+                : 'var(--border-subtle)',
             boxShadow: 'var(--shadow-float)',
           }}
         >
           <LayersIcon className="h-4 w-4" />
-          <span>Layer & Peta</span>
+          <span>Layer &amp; Peta</span>
           {activeLayerCount > 0 && (
             <span
               className="font-mono-tabular rounded px-1.5 py-0.5 text-[11px] font-semibold"
               style={{
-                backgroundColor: layerDrawerOpen ? 'rgba(255,255,255,0.2)' : 'var(--brand-soft)',
-                color: layerDrawerOpen ? 'var(--brand-ink)' : 'var(--brand-soft-ink)',
+                backgroundColor:
+                  layerDrawerOpen && mobileDrawerTab === 'layers'
+                    ? 'rgba(255,255,255,0.2)'
+                    : 'var(--brand-soft)',
+                color:
+                  layerDrawerOpen && mobileDrawerTab === 'layers'
+                    ? 'var(--brand-ink)'
+                    : 'var(--brand-soft-ink)',
               }}
             >
               {activeLayerCount}
@@ -86,13 +103,23 @@ export function TopSearchBar({
         <button
           type="button"
           onClick={onOpenMobileSettings}
+          aria-expanded={layerDrawerOpen && mobileDrawerTab === 'settings'}
           aria-label="Buka pengaturan dan legenda"
           title="Setelan"
           className="flex min-h-11 items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors"
           style={{
-            backgroundColor: 'var(--surface-primary)',
-            color: 'var(--ink-primary)',
-            borderColor: 'var(--border-subtle)',
+            backgroundColor:
+              layerDrawerOpen && mobileDrawerTab === 'settings'
+                ? 'var(--brand-core)'
+                : 'var(--surface-primary)',
+            color:
+              layerDrawerOpen && mobileDrawerTab === 'settings'
+                ? 'var(--brand-ink)'
+                : 'var(--ink-primary)',
+            borderColor:
+              layerDrawerOpen && mobileDrawerTab === 'settings'
+                ? 'var(--brand-core)'
+                : 'var(--border-subtle)',
             boxShadow: 'var(--shadow-float)',
           }}
         >

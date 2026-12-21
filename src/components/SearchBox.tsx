@@ -32,6 +32,7 @@ export function SearchBox({
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<GeocodeHit[]>([]);
   const [loading, setLoading] = useState(false);
+  const [searchedQuery, setSearchedQuery] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(-1);
@@ -42,20 +43,22 @@ export function SearchBox({
     const trimmed = query.trim();
     if (trimmed.length < 2) {
       setResults([]);
+      setSearchedQuery('');
       setErrorMsg(null);
       setLoading(false);
       return;
     }
 
+    setLoading(true);
     const controller = new AbortController();
     const timer = setTimeout(async () => {
-      setLoading(true);
       setErrorMsg(null);
       try {
         const res = await fetch(`/api/geocode?q=${encodeURIComponent(trimmed)}`, {
           signal: controller.signal,
         });
         const data = (await res.json()) as { results?: GeocodeHit[]; error?: string };
+        setSearchedQuery(trimmed);
         if (!res.ok) {
           setResults([]);
           setErrorMsg(data.error || 'Pencarian alamat sedang tidak tersedia.');
@@ -189,7 +192,11 @@ export function SearchBox({
               {errorMsg}
             </p>
           )}
-          {!loading && !errorMsg && results.length === 0 && query.trim().length >= 2 && (
+          {!loading &&
+            !errorMsg &&
+            results.length === 0 &&
+            query.trim().length >= 2 &&
+            searchedQuery === query.trim() && (
             <p className="px-3 py-2.5 text-xs" style={{ color: 'var(--ink-secondary)' }}>
               Lokasi tidak ditemukan. Coba tambah nama kecamatan atau kabupaten, atau klik langsung pada peta.
             </p>

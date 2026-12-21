@@ -132,12 +132,14 @@ function CompactDisasterTile({
   lng,
   onNotify,
   displayMode,
+  isLeftColumn,
 }: {
   metric: HazardMetric;
   lat: number;
   lng: number;
   onNotify?: (message: string) => void;
   displayMode: RiskDisplayMode;
+  isLeftColumn: boolean;
 }) {
   const [pinnedOpen, setPinnedOpen] = useState(false);
   const [hoverOpen, setHoverOpen] = useState(false);
@@ -196,7 +198,9 @@ function CompactDisasterTile({
           {open && (
             <div
               role="tooltip"
-              className="ceklahan-popover-enter fixed right-3 left-3 bottom-24 z-50 rounded-lg border p-2.5 text-[11px] leading-snug md:absolute md:right-0 md:bottom-full md:left-auto md:mb-1.5 md:w-60"
+              className={`ceklahan-popover-enter fixed right-3 bottom-24 left-3 z-50 rounded-lg border p-2.5 text-[11px] leading-snug md:absolute md:bottom-full md:mb-1.5 md:w-52 ${
+                isLeftColumn ? 'md:right-auto md:left-0' : 'md:right-0 md:left-auto'
+              }`}
               style={{
                 backgroundColor: 'var(--surface-elevated)',
                 borderColor: 'var(--border-interactive)',
@@ -550,7 +554,7 @@ export function SummaryTab({
         </div>
 
         <div className="grid grid-cols-2 gap-1.5">
-          {data.disasters.map((item) => (
+          {data.disasters.map((item, idx) => (
             <CompactDisasterTile
               key={item.key}
               metric={item}
@@ -558,6 +562,7 @@ export function SummaryTab({
               lng={data.coordinates.lng}
               onNotify={onNotify}
               displayMode={riskDisplayMode}
+              isLeftColumn={idx % 2 === 0}
             />
           ))}
         </div>

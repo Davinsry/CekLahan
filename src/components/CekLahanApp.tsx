@@ -838,6 +838,7 @@ export function CekLahanApp({
       <TopSearchBar
         activeLayerCount={activeLayerCount}
         layerDrawerOpen={mobileLayerDrawerOpen}
+        mobileDrawerTab={mobileDrawerTab}
         onToggleLayerDrawer={() => {
           setMobileDrawerTab('layers');
           setMobileLayerDrawerOpen((v) => (mobileDrawerTab === 'layers' ? !v : true));

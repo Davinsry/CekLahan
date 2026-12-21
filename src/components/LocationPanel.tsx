@@ -9,8 +9,8 @@ type SheetSnap = 'peek' | 'mid' | 'full';
 
 const SNAP_HEIGHTS: Record<SheetSnap, string> = {
   peek: '24dvh',
-  mid: '56dvh',
-  full: 'calc(100dvh - 82px)',
+  mid: '54dvh',
+  full: 'calc(100dvh - 126px)',
 };
 
 const SNAP_ORDER: SheetSnap[] = ['peek', 'mid', 'full'];
