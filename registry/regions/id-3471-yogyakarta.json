@@ -8,10 +8,10 @@
     "Jogja"
   ],
   "bbox": [110.34, -7.84, 110.405, -7.765],
-  "bphtb_npoptkp": 80000000,
+  "bphtb_npoptkp": 100000000,
   "bphtb_npoptkp_waris": 300000000,
   "bphtb_rate": 0.05,
-  "bphtb_reference": "Perda Kota Yogyakarta tentang Pajak Daerah dan Retribusi Daerah (mengacu UU HKPD)",
+  "bphtb_reference": "Perda Kota Yogyakarta No. 10 Tahun 2023 tentang Pajak Daerah dan Retribusi Daerah (Pasal 12)",
   "bapenda_pbb_url": "https://mapatda.jogjakota.edata.id/",
   "bapenda_bphtb_url": "https://mapatda.jogjakota.edata.id/",
   "layers": [

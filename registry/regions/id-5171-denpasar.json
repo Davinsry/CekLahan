@@ -10,8 +10,8 @@
   "bphtb_npoptkp": 80000000,
   "bphtb_npoptkp_waris": 300000000,
   "bphtb_rate": 0.05,
-  "bphtb_reference": "Perda Kota Denpasar tentang Pajak Daerah dan Retribusi Daerah (mengacu UU HKPD)",
-  "bapenda_pbb_url": "https://bapenda.baliprov.go.id/",
+  "bphtb_reference": "Perda Kota Denpasar No. 5 Tahun 2023 jo. Perda No. 2 Tahun 2025 tentang Pajak Daerah dan Retribusi Daerah",
+  "bapenda_pbb_url": "https://pendapatan.denpasarkota.go.id/",
   "bapenda_bphtb_url": "https://bphtb.denpasarkota.go.id/",
   "layers": [],
   "apbd_summary": null

@@ -2,42 +2,7 @@
   "type": "FeatureCollection",
   "metadata": {
     "region": "id-31-jakarta",
-    "description": "Contoh struktur catatan warga berbasis GeoJSON di wilayah Jakarta untuk demonstrasi skema registry komunitas."
+    "description": "Registry catatan warga berbasis GeoJSON di wilayah DKI Jakarta. Tambahkan laporan lapangan terverifikasi melalui GitHub Issue atau Pull Request."
   },
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [106.8272, -6.1754]
-      },
-      "properties": {
-        "id": "jkt-contoh-drainase-gambir",
-        "category": "Banjir Lokal",
-        "title": "Contoh catatan: genangan jalan lokal saat hujan deras",
-        "summary": "Entri contoh untuk menunjukkan format laporan kondisi drainase jalan lingkungan setelah hujan deras lebih dari 2 jam. Ganti atau tambahkan laporan nyata melalui GitHub Issue.",
-        "reported_at": "2026-01-15",
-        "area_label": "Gambir, Jakarta Pusat",
-        "record_status": "contoh-skema",
-        "source_pr": null
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [106.8142, -6.2615]
-      },
-      "properties": {
-        "id": "jkt-contoh-isp-kemang",
-        "category": "ISP Fiber",
-        "title": "Contoh catatan: ketersediaan jaringan fiber optik",
-        "summary": "Entri contoh untuk format laporan ketersediaan tiang fiber optik dan kestabilan sinyal seluler di jalan lingkungan. Kontributor dapat mengajukan laporan lapangan via GitHub.",
-        "reported_at": "2026-02-01",
-        "area_label": "Kemang, Jakarta Selatan",
-        "record_status": "contoh-skema",
-        "source_pr": null
-      }
-    }
-  ]
+  "features": []
 }

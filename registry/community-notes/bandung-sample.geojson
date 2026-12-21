@@ -2,25 +2,7 @@
   "type": "FeatureCollection",
   "metadata": {
     "region": "id-3273-bandung",
-    "description": "Contoh struktur catatan warga berbasis GeoJSON di wilayah Bandung untuk demonstrasi skema registry komunitas."
+    "description": "Registry catatan warga berbasis GeoJSON di wilayah Kota Bandung. Tambahkan laporan lapangan terverifikasi melalui GitHub Issue atau Pull Request."
   },
-  "features": [
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [107.6191, -6.9025]
-      },
-      "properties": {
-        "id": "bdg-contoh-air-tanah-citarum",
-        "category": "Air Tanah",
-        "title": "Contoh catatan: kondisi sumur bor dan PDAM",
-        "summary": "Entri contoh untuk menunjukkan format laporan kedalaman sumur bor, kualitas kejernihan air tanah, dan jadwal aliran PDAM di lingkungan sekitar.",
-        "reported_at": "2026-01-20",
-        "area_label": "Bandung Wetan, Kota Bandung",
-        "record_status": "contoh-skema",
-        "source_pr": null
-      }
-    }
-  ]
+  "features": []
 }

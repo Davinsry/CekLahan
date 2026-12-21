@@ -37,10 +37,10 @@ describe('declarative /registry loader & regional matcher', () => {
     expect(fallback.config.bapenda_pbb_url).toBeNull();
   });
 
-  it('filters community notes by distance radius (2 km)', () => {
-    const nearMonas = findCommunityNotesNear(-6.1754, 106.8272, 2000);
-    expect(nearMonas.length).toBeGreaterThanOrEqual(1);
-    expect(nearMonas[0]?.id).toBe('jkt-contoh-drainase-gambir');
+  it('keeps community notes registry free of placeholder entries and filters safely by radius', () => {
+    const reg = loadRegistry(true);
+    const hasSample = reg.communityNotes.some((n) => n.record_status === 'contoh-skema');
+    expect(hasSample).toBe(false);
 
     const farAway = findCommunityNotesNear(-2.5916, 140.669, 2000);
     expect(farAway.length).toBe(0);
