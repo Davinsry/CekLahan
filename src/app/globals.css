@@ -2,6 +2,8 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
 
 :root {
+  --font-sans: "Plus Jakarta Sans";
+  --font-mono: "IBM Plex Mono";
   --bg-canvas: #e9e6df;
   --surface-primary: #f9f8f6;
   --surface-elevated: #ffffff;
